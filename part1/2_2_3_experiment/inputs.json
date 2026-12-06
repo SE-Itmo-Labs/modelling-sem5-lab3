@@ -1,0 +1,68 @@
+{
+  "trace": {
+    "file": "trace_29.txt",
+    "variant": 29,
+    "count": 300,
+    "units": "s",
+    "mean_s": 19.62616,
+    "source": "../modelling-sem5-lab1/data/29_data.txt",
+    "order": "original"
+  },
+  "hyperexponential_h2": {
+    "branch_1_probability": 0.25,
+    "branch_1_mean_s": 52.46886185297184,
+    "branch_2_probability": 0.75,
+    "branch_2_mean_s": 8.678592715676054,
+    "mean_s": 19.62616,
+    "source": "../modelling-sem5-lab1/results/generated.txt"
+  },
+  "poisson_arrivals": {
+    "interarrival_distribution": "exponential",
+    "mean_interarrival_s": 19.62616
+  },
+  "system": {
+    "uir2_system": 1,
+    "uir2_load_group": 15,
+    "devices": 3,
+    "routing_probabilities": [
+      0.6,
+      0.25,
+      0.15
+    ],
+    "waiting_slots": [
+      1,
+      1,
+      0
+    ],
+    "service_distribution": "exponential",
+    "service_cv": 1,
+    "baseline_arrival_rate_per_s": 1.0,
+    "baseline_mean_service_s": 2,
+    "sources": [
+      "../modelling-sem5-lab2/results/results.json",
+      "../modelling-sem5-lab2/lab2.py"
+    ]
+  },
+  "experiment": {
+    "mean_interarrival_s": 19.62616,
+    "arrival_streams": [
+      "trace",
+      "hyperexponential_h2",
+      "poisson"
+    ],
+    "loads": [
+      {
+        "target_load_p1": 0.5,
+        "mean_service_s": 16.355133333333335
+      },
+      {
+        "target_load_p1": 0.75,
+        "mean_service_s": 24.5327
+      },
+      {
+        "target_load_p1": 0.95,
+        "mean_service_s": 31.07475333333333
+      }
+    ]
+  }
+}

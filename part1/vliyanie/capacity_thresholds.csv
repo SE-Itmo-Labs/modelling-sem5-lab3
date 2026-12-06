@@ -1,0 +1,3 @@
+﻿target_load_p1,minimum_equal_waiting_slots,losses_at_previous_capacity,losses_at_minimum
+0.5,14,1,0
+0.9,76,1,0

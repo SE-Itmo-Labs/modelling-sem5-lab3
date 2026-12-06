@@ -1,0 +1,1066 @@
+
+
+              GPSS World Simulation Report - model_2_2_2_p0_9.17.1
+
+
+                   Sunday, December 06, 2026 17:47:44  
+
+           START TIME           END TIME  BLOCKS  FACILITIES  STORAGES
+                0.000             14.843    31        3          0
+
+
+              NAME                       VALUE  
+          ALLWAIT                     10002.000
+          LINEONE                     10001.000
+          LINETWO                     10004.000
+          LOST                           31.000
+          ROUTEONE                        4.000
+          ROUTETHREE                     22.000
+          ROUTETWO                       13.000
+          SERVED                         29.000
+          SERVERONE                   10003.000
+          SERVERTHREE                 10006.000
+          SERVERTWO                   10005.000
+          SOJOURN                     10000.000
+
+
+ LABEL              LOC  BLOCK TYPE     ENTRY COUNT CURRENT COUNT RETRY
+                    1    GENERATE            10             0       0
+                    2    TRANSFER            10             0       0
+                    3    TRANSFER             3             0       0
+ROUTEONE            4    TEST                 7             0       0
+                    5    QUEUE                6             0       0
+                    6    QUEUE                6             0       0
+                    7    SEIZE                6             0       0
+                    8    DEPART               6             0       0
+                    9    DEPART               6             0       0
+                   10    ADVANCE              6             0       0
+                   11    RELEASE              6             0       0
+                   12    TRANSFER             6             0       0
+ROUTETWO           13    TEST                 2             0       0
+                   14    QUEUE                2             0       0
+                   15    QUEUE                2             0       0
+                   16    SEIZE                2             0       0
+                   17    DEPART               2             0       0
+                   18    DEPART               2             0       0
+                   19    ADVANCE              2             0       0
+                   20    RELEASE              2             0       0
+                   21    TRANSFER             2             0       0
+ROUTETHREE         22    GATE                 1             0       0
+                   23    SEIZE                1             0       0
+                   24    QUEUE                1             0       0
+                   25    DEPART               1             0       0
+                   26    ADVANCE              1             0       0
+                   27    RELEASE              1             0       0
+                   28    TRANSFER             1             0       0
+SERVED             29    TABULATE             9             0       0
+                   30    TERMINATE            9             0       0
+LOST               31    TERMINATE            1             0       0
+
+
+FACILITY         ENTRIES  UTIL.   AVE. TIME AVAIL. OWNER PEND INTER RETRY DELAY
+ SERVERONE            6    0.402       0.996  1        0    0    0     0      0
+ SERVERTWO            2    0.231       1.716  1        0    0    0     0      0
+ SERVERTHREE          1    0.151       2.246  1        0    0    0     0      0
+
+
+QUEUE              MAX CONT. ENTRY ENTRY(0) AVE.CONT. AVE.TIME   AVE.(-0) RETRY
+ LINEONE             1    0      6      4     0.095      0.234      0.702   0
+ ALLWAIT             1    0      9      7     0.095      0.156      0.702   0
+ LINETWO             1    0      2      2     0.000      0.000      0.000   0
+
+
+TABLE              MEAN    STD.DEV.       RANGE           RETRY FREQUENCY CUM.%
+ SOJOURN           1.451    0.813                           0
+                                       _  -        1.000             3    33.33
+                                   1.000  -        2.000             3    66.67
+                                   2.000  -        3.000             3   100.00
+
+
+
+
+              GPSS World Simulation Report - model_2_2_2_p0_9.18.1
+
+
+                   Sunday, December 06, 2026 17:48:04  
+
+           START TIME           END TIME  BLOCKS  FACILITIES  STORAGES
+                0.000             63.352    31        3          0
+
+
+              NAME                       VALUE  
+          ALLWAIT                     10002.000
+          LINEONE                     10001.000
+          LINETWO                     10004.000
+          LOST                           31.000
+          ROUTEONE                        4.000
+          ROUTETHREE                     22.000
+          ROUTETWO                       13.000
+          SERVED                         29.000
+          SERVERONE                   10003.000
+          SERVERTHREE                 10006.000
+          SERVERTWO                   10005.000
+          SOJOURN                     10000.000
+
+
+ LABEL              LOC  BLOCK TYPE     ENTRY COUNT CURRENT COUNT RETRY
+                    1    GENERATE            50             0       0
+                    2    TRANSFER            50             0       0
+                    3    TRANSFER            15             0       0
+ROUTEONE            4    TEST                35             0       0
+                    5    QUEUE               26             0       0
+                    6    QUEUE               26             0       0
+                    7    SEIZE               26             0       0
+                    8    DEPART              26             0       0
+                    9    DEPART              26             0       0
+                   10    ADVANCE             26             0       0
+                   11    RELEASE             26             0       0
+                   12    TRANSFER            26             0       0
+ROUTETWO           13    TEST                 9             0       0
+                   14    QUEUE                9             0       0
+                   15    QUEUE                9             0       0
+                   16    SEIZE                9             0       0
+                   17    DEPART               9             0       0
+                   18    DEPART               9             0       0
+                   19    ADVANCE              9             0       0
+                   20    RELEASE              9             0       0
+                   21    TRANSFER             9             0       0
+ROUTETHREE         22    GATE                 6             0       0
+                   23    SEIZE                6             0       0
+                   24    QUEUE                6             0       0
+                   25    DEPART               6             0       0
+                   26    ADVANCE              6             0       0
+                   27    RELEASE              6             0       0
+                   28    TRANSFER             6             0       0
+SERVED             29    TABULATE            41             0       0
+                   30    TERMINATE           41             0       0
+LOST               31    TERMINATE            9             0       0
+
+
+FACILITY         ENTRIES  UTIL.   AVE. TIME AVAIL. OWNER PEND INTER RETRY DELAY
+ SERVERONE           26    0.627       1.528  1        0    0    0     0      0
+ SERVERTWO            9    0.204       1.434  1        0    0    0     0      0
+ SERVERTHREE          6    0.157       1.656  1        0    0    0     0      0
+
+
+QUEUE              MAX CONT. ENTRY ENTRY(0) AVE.CONT. AVE.TIME   AVE.(-0) RETRY
+ LINEONE             1    0     26     16     0.218      0.530      1.379   0
+ ALLWAIT             2    0     41     29     0.291      0.449      1.534   0
+ LINETWO             1    0      9      7     0.073      0.513      2.308   0
+
+
+TABLE              MEAN    STD.DEV.       RANGE           RETRY FREQUENCY CUM.%
+ SOJOURN           1.975    2.038                           0
+                                       _  -        1.000            18    43.90
+                                   1.000  -        2.000             7    60.98
+                                   2.000  -        3.000             6    75.61
+                                   3.000  -        4.000             4    85.37
+                                   4.000  -        5.000             2    90.24
+                                   5.000  -        6.000             2    95.12
+                                   6.000  -        7.000             1    97.56
+                                   7.000  -        8.000             0    97.56
+                                   8.000  -        9.000             0    97.56
+                                   9.000  -       10.000             1   100.00
+
+
+
+
+              GPSS World Simulation Report - model_2_2_2_p0_9.19.1
+
+
+                   Sunday, December 06, 2026 17:48:24  
+
+           START TIME           END TIME  BLOCKS  FACILITIES  STORAGES
+                0.000            105.088    31        3          0
+
+
+              NAME                       VALUE  
+          ALLWAIT                     10002.000
+          LINEONE                     10001.000
+          LINETWO                     10004.000
+          LOST                           31.000
+          ROUTEONE                        4.000
+          ROUTETHREE                     22.000
+          ROUTETWO                       13.000
+          SERVED                         29.000
+          SERVERONE                   10003.000
+          SERVERTHREE                 10006.000
+          SERVERTWO                   10005.000
+          SOJOURN                     10000.000
+
+
+ LABEL              LOC  BLOCK TYPE     ENTRY COUNT CURRENT COUNT RETRY
+                    1    GENERATE           100             0       0
+                    2    TRANSFER           100             0       0
+                    3    TRANSFER            32             0       0
+ROUTEONE            4    TEST                68             0       0
+                    5    QUEUE               44             0       0
+                    6    QUEUE               44             0       0
+                    7    SEIZE               44             0       0
+                    8    DEPART              44             0       0
+                    9    DEPART              44             0       0
+                   10    ADVANCE             44             0       0
+                   11    RELEASE             44             0       0
+                   12    TRANSFER            44             0       0
+ROUTETWO           13    TEST                22             0       0
+                   14    QUEUE               20             0       0
+                   15    QUEUE               20             0       0
+                   16    SEIZE               20             0       0
+                   17    DEPART              20             0       0
+                   18    DEPART              20             0       0
+                   19    ADVANCE             20             0       0
+                   20    RELEASE             20             0       0
+                   21    TRANSFER            20             0       0
+ROUTETHREE         22    GATE                10             0       0
+                   23    SEIZE               10             0       0
+                   24    QUEUE               10             0       0
+                   25    DEPART              10             0       0
+                   26    ADVANCE             10             0       0
+                   27    RELEASE             10             0       0
+                   28    TRANSFER            10             0       0
+SERVED             29    TABULATE            74             0       0
+                   30    TERMINATE           74             0       0
+LOST               31    TERMINATE           26             0       0
+
+
+FACILITY         ENTRIES  UTIL.   AVE. TIME AVAIL. OWNER PEND INTER RETRY DELAY
+ SERVERONE           44    0.707       1.690  1        0    0    0     0      0
+ SERVERTWO           20    0.242       1.273  1        0    0    0     0      0
+ SERVERTHREE         10    0.121       1.266  1        0    0    0     0      0
+
+
+QUEUE              MAX CONT. ENTRY ENTRY(0) AVE.CONT. AVE.TIME   AVE.(-0) RETRY
+ LINEONE             1    0     44     22     0.315      0.752      1.504   0
+ ALLWAIT             2    0     74     47     0.394      0.559      1.532   0
+ LINETWO             1    0     20     15     0.079      0.414      1.656   0
+
+
+TABLE              MEAN    STD.DEV.       RANGE           RETRY FREQUENCY CUM.%
+ SOJOURN           2.079    1.895                           0
+                                       _  -        1.000            27    36.49
+                                   1.000  -        2.000            17    59.46
+                                   2.000  -        3.000            10    72.97
+                                   3.000  -        4.000             8    83.78
+                                   4.000  -        5.000             6    91.89
+                                   5.000  -        6.000             2    94.59
+                                   6.000  -        7.000             3    98.65
+                                   7.000  -        8.000             0    98.65
+                                   8.000  -        9.000             0    98.65
+                                   9.000  -       10.000             1   100.00
+
+
+
+
+              GPSS World Simulation Report - model_2_2_2_p0_9.20.1
+
+
+                   Sunday, December 06, 2026 17:48:55  
+
+           START TIME           END TIME  BLOCKS  FACILITIES  STORAGES
+                0.000            212.288    31        3          0
+
+
+              NAME                       VALUE  
+          ALLWAIT                     10002.000
+          LINEONE                     10001.000
+          LINETWO                     10004.000
+          LOST                           31.000
+          ROUTEONE                        4.000
+          ROUTETHREE                     22.000
+          ROUTETWO                       13.000
+          SERVED                         29.000
+          SERVERONE                   10003.000
+          SERVERTHREE                 10006.000
+          SERVERTWO                   10005.000
+          SOJOURN                     10000.000
+
+
+ LABEL              LOC  BLOCK TYPE     ENTRY COUNT CURRENT COUNT RETRY
+                    1    GENERATE           200             0       0
+                    2    TRANSFER           200             0       0
+                    3    TRANSFER            70             0       0
+ROUTEONE            4    TEST               130             0       0
+                    5    QUEUE               81             0       0
+                    6    QUEUE               81             0       0
+                    7    SEIZE               81             0       0
+                    8    DEPART              81             0       0
+                    9    DEPART              81             0       0
+                   10    ADVANCE             81             0       0
+                   11    RELEASE             81             0       0
+                   12    TRANSFER            81             0       0
+ROUTETWO           13    TEST                50             0       0
+                   14    QUEUE               44             0       0
+                   15    QUEUE               44             0       0
+                   16    SEIZE               44             0       0
+                   17    DEPART              44             0       0
+                   18    DEPART              44             0       0
+                   19    ADVANCE             44             0       0
+                   20    RELEASE             44             0       0
+                   21    TRANSFER            44             0       0
+ROUTETHREE         22    GATE                20             0       0
+                   23    SEIZE               20             0       0
+                   24    QUEUE               20             0       0
+                   25    DEPART              20             0       0
+                   26    ADVANCE             20             0       0
+                   27    RELEASE             20             0       0
+                   28    TRANSFER            20             0       0
+SERVED             29    TABULATE           145             0       0
+                   30    TERMINATE          145             0       0
+LOST               31    TERMINATE           55             0       0
+
+
+FACILITY         ENTRIES  UTIL.   AVE. TIME AVAIL. OWNER PEND INTER RETRY DELAY
+ SERVERONE           81    0.715       1.873  1        0    0    0     0      0
+ SERVERTWO           44    0.310       1.496  1        0    0    0     0      0
+ SERVERTHREE         20    0.152       1.616  1        0    0    0     0      0
+
+
+QUEUE              MAX CONT. ENTRY ENTRY(0) AVE.CONT. AVE.TIME   AVE.(-0) RETRY
+ LINEONE             1    0     81     36     0.371      0.973      1.751   0
+ ALLWAIT             3    0    145     91     0.475      0.695      1.867   0
+ LINETWO             1    0     44     35     0.104      0.500      2.444   0
+
+
+TABLE              MEAN    STD.DEV.       RANGE           RETRY FREQUENCY CUM.%
+ SOJOURN           2.419    2.293                           0
+                                       _  -        1.000            48    33.10
+                                   1.000  -        2.000            35    57.24
+                                   2.000  -        3.000            20    71.03
+                                   3.000  -        4.000            11    78.62
+                                   4.000  -        5.000            10    85.52
+                                   5.000  -        6.000             7    90.34
+                                   6.000  -        7.000             5    93.79
+                                   7.000  -        8.000             6    97.93
+                                   8.000  -        9.000             1    98.62
+                                   9.000  -       10.000             1    99.31
+                                  10.000  -       11.000             0    99.31
+                                  11.000  -       12.000             0    99.31
+                                  12.000  -       13.000             1   100.00
+
+
+
+
+              GPSS World Simulation Report - model_2_2_2_p0_9.21.1
+
+
+                   Sunday, December 06, 2026 17:49:13  
+
+           START TIME           END TIME  BLOCKS  FACILITIES  STORAGES
+                0.000            310.123    31        3          0
+
+
+              NAME                       VALUE  
+          ALLWAIT                     10002.000
+          LINEONE                     10001.000
+          LINETWO                     10004.000
+          LOST                           31.000
+          ROUTEONE                        4.000
+          ROUTETHREE                     22.000
+          ROUTETWO                       13.000
+          SERVED                         29.000
+          SERVERONE                   10003.000
+          SERVERTHREE                 10006.000
+          SERVERTWO                   10005.000
+          SOJOURN                     10000.000
+
+
+ LABEL              LOC  BLOCK TYPE     ENTRY COUNT CURRENT COUNT RETRY
+                    1    GENERATE           300             0       0
+                    2    TRANSFER           300             0       0
+                    3    TRANSFER           103             0       0
+ROUTEONE            4    TEST               197             0       0
+                    5    QUEUE              122             0       0
+                    6    QUEUE              122             0       0
+                    7    SEIZE              122             0       0
+                    8    DEPART             122             0       0
+                    9    DEPART             122             0       0
+                   10    ADVANCE            122             0       0
+                   11    RELEASE            122             0       0
+                   12    TRANSFER           122             0       0
+ROUTETWO           13    TEST                69             0       0
+                   14    QUEUE               61             0       0
+                   15    QUEUE               61             0       0
+                   16    SEIZE               61             0       0
+                   17    DEPART              61             0       0
+                   18    DEPART              61             0       0
+                   19    ADVANCE             61             0       0
+                   20    RELEASE             61             0       0
+                   21    TRANSFER            61             0       0
+ROUTETHREE         22    GATE                34             0       0
+                   23    SEIZE               32             0       0
+                   24    QUEUE               32             0       0
+                   25    DEPART              32             0       0
+                   26    ADVANCE             32             0       0
+                   27    RELEASE             32             0       0
+                   28    TRANSFER            32             0       0
+SERVED             29    TABULATE           215             0       0
+                   30    TERMINATE          215             0       0
+LOST               31    TERMINATE           85             0       0
+
+
+FACILITY         ENTRIES  UTIL.   AVE. TIME AVAIL. OWNER PEND INTER RETRY DELAY
+ SERVERONE          122    0.689       1.753  1        0    0    0     0      0
+ SERVERTWO           61    0.323       1.643  1        0    0    0     0      0
+ SERVERTHREE         32    0.168       1.630  1        0    0    0     0      0
+
+
+QUEUE              MAX CONT. ENTRY ENTRY(0) AVE.CONT. AVE.TIME   AVE.(-0) RETRY
+ LINEONE             1    0    122     54     0.359      0.912      1.637   0
+ ALLWAIT             3    0    215    134     0.453      0.653      1.733   0
+ LINETWO             1    0     61     48     0.094      0.477      2.239   0
+
+
+TABLE              MEAN    STD.DEV.       RANGE           RETRY FREQUENCY CUM.%
+ SOJOURN           2.356    2.101                           0
+                                       _  -        1.000            70    32.56
+                                   1.000  -        2.000            49    55.35
+                                   2.000  -        3.000            36    72.09
+                                   3.000  -        4.000            18    80.47
+                                   4.000  -        5.000            17    88.37
+                                   5.000  -        6.000             9    92.56
+                                   6.000  -        7.000             5    94.88
+                                   7.000  -        8.000             8    98.60
+                                   8.000  -        9.000             1    99.07
+                                   9.000  -       10.000             1    99.53
+                                  10.000  -       11.000             0    99.53
+                                  11.000  -       12.000             0    99.53
+                                  12.000  -       13.000             1   100.00
+
+
+
+
+              GPSS World Simulation Report - model_2_2_2_p0_9.22.1
+
+
+                   Sunday, December 06, 2026 17:49:29  
+
+           START TIME           END TIME  BLOCKS  FACILITIES  STORAGES
+                0.000            518.254    31        3          0
+
+
+              NAME                       VALUE  
+          ALLWAIT                     10002.000
+          LINEONE                     10001.000
+          LINETWO                     10004.000
+          LOST                           31.000
+          ROUTEONE                        4.000
+          ROUTETHREE                     22.000
+          ROUTETWO                       13.000
+          SERVED                         29.000
+          SERVERONE                   10003.000
+          SERVERTHREE                 10006.000
+          SERVERTWO                   10005.000
+          SOJOURN                     10000.000
+
+
+ LABEL              LOC  BLOCK TYPE     ENTRY COUNT CURRENT COUNT RETRY
+                    1    GENERATE           500             0       0
+                    2    TRANSFER           500             0       0
+                    3    TRANSFER           190             0       0
+ROUTEONE            4    TEST               310             0       0
+                    5    QUEUE              204             0       0
+                    6    QUEUE              204             0       0
+                    7    SEIZE              204             0       0
+                    8    DEPART             204             0       0
+                    9    DEPART             204             0       0
+                   10    ADVANCE            204             0       0
+                   11    RELEASE            204             0       0
+                   12    TRANSFER           204             0       0
+ROUTETWO           13    TEST               121             0       0
+                   14    QUEUE              110             0       0
+                   15    QUEUE              110             0       0
+                   16    SEIZE              110             0       0
+                   17    DEPART             110             0       0
+                   18    DEPART             110             0       0
+                   19    ADVANCE            110             0       0
+                   20    RELEASE            110             0       0
+                   21    TRANSFER           110             0       0
+ROUTETHREE         22    GATE                69             0       0
+                   23    SEIZE               59             0       0
+                   24    QUEUE               59             0       0
+                   25    DEPART              59             0       0
+                   26    ADVANCE             59             0       0
+                   27    RELEASE             59             0       0
+                   28    TRANSFER            59             0       0
+SERVED             29    TABULATE           373             0       0
+                   30    TERMINATE          373             0       0
+LOST               31    TERMINATE          127             0       0
+
+
+FACILITY         ENTRIES  UTIL.   AVE. TIME AVAIL. OWNER PEND INTER RETRY DELAY
+ SERVERONE          204    0.648       1.646  1        0    0    0     0      0
+ SERVERTWO          110    0.315       1.482  1        0    0    0     0      0
+ SERVERTHREE         59    0.165       1.449  1        0    0    0     0      0
+
+
+QUEUE              MAX CONT. ENTRY ENTRY(0) AVE.CONT. AVE.TIME   AVE.(-0) RETRY
+ LINEONE             1    0    204    101     0.327      0.830      1.643   0
+ ALLWAIT             3    0    373    245     0.421      0.585      1.705   0
+ LINETWO             1    0    110     85     0.094      0.445      1.959   0
+
+
+TABLE              MEAN    STD.DEV.       RANGE           RETRY FREQUENCY CUM.%
+ SOJOURN           2.151    2.123                           0
+                                       _  -        1.000           140    37.53
+                                   1.000  -        2.000            85    60.32
+                                   2.000  -        3.000            54    74.80
+                                   3.000  -        4.000            34    83.91
+                                   4.000  -        5.000            24    90.35
+                                   5.000  -        6.000            13    93.83
+                                   6.000  -        7.000             8    95.98
+                                   7.000  -        8.000             9    98.39
+                                   8.000  -        9.000             2    98.93
+                                   9.000  -       10.000             1    99.20
+                                  10.000  -       11.000             0    99.20
+                                  11.000  -       12.000             0    99.20
+                                  12.000  -       13.000             1    99.46
+                                  13.000  -       14.000             2   100.00
+
+
+
+              GPSS World Simulation Report - model_2_2_2_p0_9.23.1
+
+
+                   Sunday, December 06, 2026 17:49:47  
+
+           START TIME           END TIME  BLOCKS  FACILITIES  STORAGES
+                0.000            987.908    31        3          0
+
+
+              NAME                       VALUE  
+          ALLWAIT                     10002.000
+          LINEONE                     10001.000
+          LINETWO                     10004.000
+          LOST                           31.000
+          ROUTEONE                        4.000
+          ROUTETHREE                     22.000
+          ROUTETWO                       13.000
+          SERVED                         29.000
+          SERVERONE                   10003.000
+          SERVERTHREE                 10006.000
+          SERVERTWO                   10005.000
+          SOJOURN                     10000.000
+
+
+ LABEL              LOC  BLOCK TYPE     ENTRY COUNT CURRENT COUNT RETRY
+                    1    GENERATE          1000             0       0
+                    2    TRANSFER          1000             0       0
+                    3    TRANSFER           397             0       0
+ROUTEONE            4    TEST               603             0       0
+                    5    QUEUE              397             0       0
+                    6    QUEUE              397             0       0
+                    7    SEIZE              397             0       0
+                    8    DEPART             397             0       0
+                    9    DEPART             397             0       0
+                   10    ADVANCE            397             0       0
+                   11    RELEASE            397             0       0
+                   12    TRANSFER           397             0       0
+ROUTETWO           13    TEST               262             0       0
+                   14    QUEUE              238             0       0
+                   15    QUEUE              238             0       0
+                   16    SEIZE              238             0       0
+                   17    DEPART             238             0       0
+                   18    DEPART             238             0       0
+                   19    ADVANCE            238             0       0
+                   20    RELEASE            238             0       0
+                   21    TRANSFER           238             0       0
+ROUTETHREE         22    GATE               135             0       0
+                   23    SEIZE              109             0       0
+                   24    QUEUE              109             0       0
+                   25    DEPART             109             0       0
+                   26    ADVANCE            109             0       0
+                   27    RELEASE            109             0       0
+                   28    TRANSFER           109             0       0
+SERVED             29    TABULATE           744             0       0
+                   30    TERMINATE          744             0       0
+LOST               31    TERMINATE          256             0       0
+
+
+FACILITY         ENTRIES  UTIL.   AVE. TIME AVAIL. OWNER PEND INTER RETRY DELAY
+ SERVERONE          397    0.631       1.569  1        0    0    0     0      0
+ SERVERTWO          238    0.351       1.457  1        0    0    0     0      0
+ SERVERTHREE        109    0.186       1.686  1        0    0    0     0      0
+
+
+QUEUE              MAX CONT. ENTRY ENTRY(0) AVE.CONT. AVE.TIME   AVE.(-0) RETRY
+ LINEONE             1    0    397    211     0.308      0.765      1.634   0
+ ALLWAIT             3    0    744    490     0.410      0.544      1.594   0
+ LINETWO             1    0    238    170     0.102      0.425      1.486   0
+
+
+TABLE              MEAN    STD.DEV.       RANGE           RETRY FREQUENCY CUM.%
+ SOJOURN           2.095    1.966                           0
+                                       _  -        1.000           273    36.69
+                                   1.000  -        2.000           179    60.75
+                                   2.000  -        3.000           112    75.81
+                                   3.000  -        4.000            71    85.35
+                                   4.000  -        5.000            40    90.73
+                                   5.000  -        6.000            28    94.49
+                                   6.000  -        7.000            18    96.91
+                                   7.000  -        8.000            15    98.92
+                                   8.000  -        9.000             4    99.46
+                                   9.000  -       10.000             1    99.60
+                                  10.000  -       11.000             0    99.60
+                                  11.000  -       12.000             0    99.60
+                                  12.000  -       13.000             1    99.73
+                                  13.000  -       14.000             2   100.00
+
+
+
+              GPSS World Simulation Report - model_2_2_2_p0_9.24.1
+
+
+                   Sunday, December 06, 2026 17:50:08  
+
+           START TIME           END TIME  BLOCKS  FACILITIES  STORAGES
+                0.000           1997.545    31        3          0
+
+
+              NAME                       VALUE  
+          ALLWAIT                     10002.000
+          LINEONE                     10001.000
+          LINETWO                     10004.000
+          LOST                           31.000
+          ROUTEONE                        4.000
+          ROUTETHREE                     22.000
+          ROUTETWO                       13.000
+          SERVED                         29.000
+          SERVERONE                   10003.000
+          SERVERTHREE                 10006.000
+          SERVERTWO                   10005.000
+          SOJOURN                     10000.000
+
+
+ LABEL              LOC  BLOCK TYPE     ENTRY COUNT CURRENT COUNT RETRY
+                    1    GENERATE          2000             0       0
+                    2    TRANSFER          2000             0       0
+                    3    TRANSFER           771             0       0
+ROUTEONE            4    TEST              1229             0       0
+                    5    QUEUE              816             0       0
+                    6    QUEUE              816             0       0
+                    7    SEIZE              816             0       0
+                    8    DEPART             816             0       0
+                    9    DEPART             816             0       0
+                   10    ADVANCE            816             0       0
+                   11    RELEASE            816             0       0
+                   12    TRANSFER           816             0       0
+ROUTETWO           13    TEST               519             0       0
+                   14    QUEUE              476             0       0
+                   15    QUEUE              476             0       0
+                   16    SEIZE              476             0       0
+                   17    DEPART             476             0       0
+                   18    DEPART             476             0       0
+                   19    ADVANCE            476             0       0
+                   20    RELEASE            476             0       0
+                   21    TRANSFER           476             0       0
+ROUTETHREE         22    GATE               252             0       0
+                   23    SEIZE              208             0       0
+                   24    QUEUE              208             0       0
+                   25    DEPART             208             0       0
+                   26    ADVANCE            208             0       0
+                   27    RELEASE            208             0       0
+                   28    TRANSFER           208             0       0
+SERVED             29    TABULATE          1500             0       0
+                   30    TERMINATE         1500             0       0
+LOST               31    TERMINATE          500             0       0
+
+
+FACILITY         ENTRIES  UTIL.   AVE. TIME AVAIL. OWNER PEND INTER RETRY DELAY
+ SERVERONE          816    0.636       1.557  1        0    0    0     0      0
+ SERVERTWO          476    0.347       1.457  1        0    0    0     0      0
+ SERVERTHREE        208    0.169       1.626  1        0    0    0     0      0
+
+
+QUEUE              MAX CONT. ENTRY ENTRY(0) AVE.CONT. AVE.TIME   AVE.(-0) RETRY
+ LINEONE             1    0    816    430     0.312      0.763      1.614   0
+ ALLWAIT             3    0   1500    985     0.406      0.540      1.573   0
+ LINETWO             1    0    476    347     0.094      0.393      1.451   0
+
+
+TABLE              MEAN    STD.DEV.       RANGE           RETRY FREQUENCY CUM.%
+ SOJOURN           2.075    1.956                           0
+                                       _  -        1.000           535    35.67
+                                   1.000  -        2.000           383    61.20
+                                   2.000  -        3.000           235    76.87
+                                   3.000  -        4.000           149    86.80
+                                   4.000  -        5.000            69    91.40
+                                   5.000  -        6.000            50    94.73
+                                   6.000  -        7.000            37    97.20
+                                   7.000  -        8.000            23    98.73
+                                   8.000  -        9.000             6    99.13
+                                   9.000  -       10.000             2    99.27
+                                  10.000  -       11.000             3    99.47
+                                  11.000  -       12.000             2    99.60
+                                  12.000  -       13.000             3    99.80
+                                  13.000  -       14.000             2    99.93
+                                  14.000  -       15.000             1   100.00
+
+
+
+
+              GPSS World Simulation Report - model_2_2_2_p0_9.26.1
+
+
+                   Sunday, December 06, 2026 17:50:50  
+
+           START TIME           END TIME  BLOCKS  FACILITIES  STORAGES
+                0.000           5078.067    31        3          0
+
+
+              NAME                       VALUE  
+          ALLWAIT                     10002.000
+          LINEONE                     10001.000
+          LINETWO                     10004.000
+          LOST                           31.000
+          ROUTEONE                        4.000
+          ROUTETHREE                     22.000
+          ROUTETWO                       13.000
+          SERVED                         29.000
+          SERVERONE                   10003.000
+          SERVERTHREE                 10006.000
+          SERVERTWO                   10005.000
+          SOJOURN                     10000.000
+
+
+ LABEL              LOC  BLOCK TYPE     ENTRY COUNT CURRENT COUNT RETRY
+                    1    GENERATE          5000             0       0
+                    2    TRANSFER          5000             0       0
+                    3    TRANSFER          1973             0       0
+ROUTEONE            4    TEST              3027             0       0
+                    5    QUEUE             2083             0       0
+                    6    QUEUE             2083             0       0
+                    7    SEIZE             2083             0       0
+                    8    DEPART            2083             0       0
+                    9    DEPART            2083             0       0
+                   10    ADVANCE           2083             0       0
+                   11    RELEASE           2083             0       0
+                   12    TRANSFER          2083             0       0
+ROUTETWO           13    TEST              1265             0       0
+                   14    QUEUE             1151             0       0
+                   15    QUEUE             1151             0       0
+                   16    SEIZE             1151             0       0
+                   17    DEPART            1151             0       0
+                   18    DEPART            1151             0       0
+                   19    ADVANCE           1151             0       0
+                   20    RELEASE           1151             0       0
+                   21    TRANSFER          1151             0       0
+ROUTETHREE         22    GATE               708             0       0
+                   23    SEIZE              573             0       0
+                   24    QUEUE              573             0       0
+                   25    DEPART             573             0       0
+                   26    ADVANCE            573             0       0
+                   27    RELEASE            573             0       0
+                   28    TRANSFER           573             0       0
+SERVED             29    TABULATE          3807             0       0
+                   30    TERMINATE         3807             0       0
+LOST               31    TERMINATE         1193             0       0
+
+
+FACILITY         ENTRIES  UTIL.   AVE. TIME AVAIL. OWNER PEND INTER RETRY DELAY
+ SERVERONE         2083    0.633       1.543  1        0    0    0     0      0
+ SERVERTWO         1151    0.339       1.497  1        0    0    0     0      0
+ SERVERTHREE        573    0.177       1.573  1        0    0    0     0      0
+
+
+QUEUE              MAX CONT. ENTRY ENTRY(0) AVE.CONT. AVE.TIME   AVE.(-0) RETRY
+ LINEONE             1    0   2083   1116     0.306      0.745      1.605   0
+ ALLWAIT             3    0   3807   2524     0.400      0.534      1.585   0
+ LINETWO             1    0   1151    835     0.095      0.419      1.525   0
+
+
+TABLE              MEAN    STD.DEV.       RANGE           RETRY FREQUENCY CUM.%
+ SOJOURN           2.068    1.963                           0
+                                       _  -        1.000          1370    35.99
+                                   1.000  -        2.000           960    61.20
+                                   2.000  -        3.000           608    77.17
+                                   3.000  -        4.000           354    86.47
+                                   4.000  -        5.000           187    91.38
+                                   5.000  -        6.000           140    95.06
+                                   6.000  -        7.000            83    97.24
+                                   7.000  -        8.000            53    98.63
+                                   8.000  -        9.000            18    99.11
+                                   9.000  -       10.000             7    99.29
+                                  10.000  -       11.000             8    99.50
+                                  11.000  -       12.000             6    99.66
+                                  12.000  -       13.000             4    99.76
+                                  13.000  -       14.000             6    99.92
+                                  14.000  -       15.000             1    99.95
+                                  15.000  -       16.000             1    99.97
+                                  16.000  -       17.000             1   100.00
+
+
+
+              GPSS World Simulation Report - model_2_2_2_p0_9.27.1
+
+
+                   Sunday, December 06, 2026 17:51:08  
+
+           START TIME           END TIME  BLOCKS  FACILITIES  STORAGES
+                0.000          10090.471    31        3          0
+
+
+              NAME                       VALUE  
+          ALLWAIT                     10002.000
+          LINEONE                     10001.000
+          LINETWO                     10004.000
+          LOST                           31.000
+          ROUTEONE                        4.000
+          ROUTETHREE                     22.000
+          ROUTETWO                       13.000
+          SERVED                         29.000
+          SERVERONE                   10003.000
+          SERVERTHREE                 10006.000
+          SERVERTWO                   10005.000
+          SOJOURN                     10000.000
+
+
+ LABEL              LOC  BLOCK TYPE     ENTRY COUNT CURRENT COUNT RETRY
+                    1    GENERATE         10000             0       0
+                    2    TRANSFER         10000             0       0
+                    3    TRANSFER          3916             0       0
+ROUTEONE            4    TEST              6084             0       0
+                    5    QUEUE             4168             0       0
+                    6    QUEUE             4168             0       0
+                    7    SEIZE             4168             0       0
+                    8    DEPART            4168             0       0
+                    9    DEPART            4168             0       0
+                   10    ADVANCE           4168             0       0
+                   11    RELEASE           4168             0       0
+                   12    TRANSFER          4168             0       0
+ROUTETWO           13    TEST              2484             0       0
+                   14    QUEUE             2258             0       0
+                   15    QUEUE             2258             0       0
+                   16    SEIZE             2258             0       0
+                   17    DEPART            2258             0       0
+                   18    DEPART            2258             0       0
+                   19    ADVANCE           2258             0       0
+                   20    RELEASE           2258             0       0
+                   21    TRANSFER          2258             0       0
+ROUTETHREE         22    GATE              1432             0       0
+                   23    SEIZE             1176             0       0
+                   24    QUEUE             1176             0       0
+                   25    DEPART            1176             0       0
+                   26    ADVANCE           1176             0       0
+                   27    RELEASE           1176             0       0
+                   28    TRANSFER          1176             0       0
+SERVED             29    TABULATE          7602             0       0
+                   30    TERMINATE         7602             0       0
+LOST               31    TERMINATE         2398             0       0
+
+
+FACILITY         ENTRIES  UTIL.   AVE. TIME AVAIL. OWNER PEND INTER RETRY DELAY
+ SERVERONE         4168    0.643       1.557  1        0    0    0     0      0
+ SERVERTWO         2258    0.343       1.531  1        0    0    0     0      0
+ SERVERTHREE       1176    0.179       1.532  1        0    0    0     0      0
+
+
+QUEUE              MAX CONT. ENTRY ENTRY(0) AVE.CONT. AVE.TIME   AVE.(-0) RETRY
+ LINEONE             1    0   4168   2178     0.315      0.763      1.597   0
+ ALLWAIT             3    0   7602   4987     0.411      0.545      1.585   0
+ LINETWO             1    0   2258   1633     0.096      0.427      1.544   0
+
+
+TABLE              MEAN    STD.DEV.       RANGE           RETRY FREQUENCY CUM.%
+ SOJOURN           2.091    1.957                           0
+                                       _  -        1.000          2723    35.82
+                                   1.000  -        2.000          1886    60.63
+                                   2.000  -        3.000          1202    76.44
+                                   3.000  -        4.000           704    85.70
+                                   4.000  -        5.000           425    91.29
+                                   5.000  -        6.000           286    95.05
+                                   6.000  -        7.000           154    97.08
+                                   7.000  -        8.000           104    98.45
+                                   8.000  -        9.000            46    99.05
+                                   9.000  -       10.000            31    99.46
+                                  10.000  -       11.000            16    99.67
+                                  11.000  -       12.000             8    99.78
+                                  12.000  -       13.000             7    99.87
+                                  13.000  -       14.000             6    99.95
+                                  14.000  -       15.000             2    99.97
+                                  15.000  -       16.000             1    99.99
+                                  16.000  -       17.000             1   100.00
+
+
+
+
+              GPSS World Simulation Report - model_2_2_2_p0_9.28.1
+
+
+                   Sunday, December 06, 2026 17:51:32  
+
+           START TIME           END TIME  BLOCKS  FACILITIES  STORAGES
+                0.000          20032.276    31        3          0
+
+
+              NAME                       VALUE  
+          ALLWAIT                     10002.000
+          LINEONE                     10001.000
+          LINETWO                     10004.000
+          LOST                           31.000
+          ROUTEONE                        4.000
+          ROUTETHREE                     22.000
+          ROUTETWO                       13.000
+          SERVED                         29.000
+          SERVERONE                   10003.000
+          SERVERTHREE                 10006.000
+          SERVERTWO                   10005.000
+          SOJOURN                     10000.000
+
+
+ LABEL              LOC  BLOCK TYPE     ENTRY COUNT CURRENT COUNT RETRY
+                    1    GENERATE         20000             0       0
+                    2    TRANSFER         20000             0       0
+                    3    TRANSFER          7920             0       0
+ROUTEONE            4    TEST             12080             0       0
+                    5    QUEUE             8386             0       0
+                    6    QUEUE             8386             0       0
+                    7    SEIZE             8386             0       0
+                    8    DEPART            8386             0       0
+                    9    DEPART            8386             0       0
+                   10    ADVANCE           8386             0       0
+                   11    RELEASE           8386             0       0
+                   12    TRANSFER          8386             0       0
+ROUTETWO           13    TEST              4959             0       0
+                   14    QUEUE             4501             0       0
+                   15    QUEUE             4501             0       0
+                   16    SEIZE             4501             0       0
+                   17    DEPART            4501             0       0
+                   18    DEPART            4501             0       0
+                   19    ADVANCE           4501             0       0
+                   20    RELEASE           4501             0       0
+                   21    TRANSFER          4501             0       0
+ROUTETHREE         22    GATE              2961             0       0
+                   23    SEIZE             2403             0       0
+                   24    QUEUE             2403             0       0
+                   25    DEPART            2403             0       0
+                   26    ADVANCE           2403             0       0
+                   27    RELEASE           2403             0       0
+                   28    TRANSFER          2403             0       0
+SERVED             29    TABULATE         15290             0       0
+                   30    TERMINATE        15290             0       0
+LOST               31    TERMINATE         4710             0       0
+
+
+FACILITY         ENTRIES  UTIL.   AVE. TIME AVAIL. OWNER PEND INTER RETRY DELAY
+ SERVERONE         8386    0.636       1.518  1        0    0    0     0      0
+ SERVERTWO         4501    0.345       1.533  1        0    0    0     0      0
+ SERVERTHREE       2403    0.186       1.548  1        0    0    0     0      0
+
+
+QUEUE              MAX CONT. ENTRY ENTRY(0) AVE.CONT. AVE.TIME   AVE.(-0) RETRY
+ LINEONE             1    0   8386   4407     0.308      0.737      1.553   0
+ ALLWAIT             3    0  15290  10077     0.405      0.530      1.555   0
+ LINETWO             1    0   4501   3267     0.096      0.429      1.564   0
+
+
+TABLE              MEAN    STD.DEV.       RANGE           RETRY FREQUENCY CUM.%
+ SOJOURN           2.058    1.946                           0
+                                       _  -        1.000          5633    36.84
+                                   1.000  -        2.000          3716    61.14
+                                   2.000  -        3.000          2377    76.69
+                                   3.000  -        4.000          1431    86.05
+                                   4.000  -        5.000           862    91.69
+                                   5.000  -        6.000           544    95.25
+                                   6.000  -        7.000           303    97.23
+                                   7.000  -        8.000           187    98.45
+                                   8.000  -        9.000            88    99.03
+                                   9.000  -       10.000            60    99.42
+                                  10.000  -       11.000            39    99.67
+                                  11.000  -       12.000            18    99.79
+                                  12.000  -       13.000            16    99.90
+                                  13.000  -       14.000             8    99.95
+                                  14.000  -       15.000             4    99.97
+                                  15.000  -       16.000             3    99.99
+                                  16.000  -       17.000             1   100.00
+
+
+
+              GPSS World Simulation Report - model_2_2_2_p0_9.29.1
+
+
+                   Sunday, December 06, 2026 17:51:52  
+
+           START TIME           END TIME  BLOCKS  FACILITIES  STORAGES
+                0.000          50242.595    31        3          0
+
+
+              NAME                       VALUE  
+          ALLWAIT                     10002.000
+          LINEONE                     10001.000
+          LINETWO                     10004.000
+          LOST                           31.000
+          ROUTEONE                        4.000
+          ROUTETHREE                     22.000
+          ROUTETWO                       13.000
+          SERVED                         29.000
+          SERVERONE                   10003.000
+          SERVERTHREE                 10006.000
+          SERVERTWO                   10005.000
+          SOJOURN                     10000.000
+
+
+ LABEL              LOC  BLOCK TYPE     ENTRY COUNT CURRENT COUNT RETRY
+                    1    GENERATE         50000             0       0
+                    2    TRANSFER         50000             0       0
+                    3    TRANSFER         20033             0       0
+ROUTEONE            4    TEST             29967             0       0
+                    5    QUEUE            21001             0       0
+                    6    QUEUE            21001             0       0
+                    7    SEIZE            21001             0       0
+                    8    DEPART           21001             0       0
+                    9    DEPART           21001             0       0
+                   10    ADVANCE          21001             0       0
+                   11    RELEASE          21001             0       0
+                   12    TRANSFER         21001             0       0
+ROUTETWO           13    TEST             12485             0       0
+                   14    QUEUE            11327             0       0
+                   15    QUEUE            11327             0       0
+                   16    SEIZE            11327             0       0
+                   17    DEPART           11327             0       0
+                   18    DEPART           11327             0       0
+                   19    ADVANCE          11327             0       0
+                   20    RELEASE          11327             0       0
+                   21    TRANSFER         11327             0       0
+ROUTETHREE         22    GATE              7548             0       0
+                   23    SEIZE             6143             0       0
+                   24    QUEUE             6143             0       0
+                   25    DEPART            6143             0       0
+                   26    ADVANCE           6143             0       0
+                   27    RELEASE           6143             0       0
+                   28    TRANSFER          6143             0       0
+SERVED             29    TABULATE         38471             0       0
+                   30    TERMINATE        38471             0       0
+LOST               31    TERMINATE        11529             0       0
+
+
+FACILITY         ENTRIES  UTIL.   AVE. TIME AVAIL. OWNER PEND INTER RETRY DELAY
+ SERVERONE        21001    0.629       1.506  1        0    0    0     0      0
+ SERVERTWO        11327    0.342       1.519  1        0    0    0     0      0
+ SERVERTHREE       6143    0.188       1.537  1        0    0    0     0      0
+
+
+QUEUE              MAX CONT. ENTRY ENTRY(0) AVE.CONT. AVE.TIME   AVE.(-0) RETRY
+ LINEONE             1    0  21001  11094     0.299      0.715      1.515   0
+ ALLWAIT             3    0  38471  25442     0.394      0.514      1.518   0
+ LINETWO             1    0  11327   8205     0.095      0.421      1.527   0
+
+
+TABLE              MEAN    STD.DEV.       RANGE           RETRY FREQUENCY CUM.%
+ SOJOURN           2.029    1.906                           0
+                                       _  -        1.000         14264    37.08
+                                   1.000  -        2.000          9420    61.56
+                                   2.000  -        3.000          5944    77.01
+                                   3.000  -        4.000          3635    86.46
+                                   4.000  -        5.000          2170    92.10
+                                   5.000  -        6.000          1316    95.52
+                                   6.000  -        7.000           718    97.39
+                                   7.000  -        8.000           459    98.58
+                                   8.000  -        9.000           225    99.17
+                                   9.000  -       10.000           127    99.50
+                                  10.000  -       11.000            85    99.72
+                                  11.000  -       12.000            37    99.82
+                                  12.000  -       13.000            43    99.93
+                                  13.000  -       14.000            13    99.96
+                                  14.000  -       15.000             6    99.98
+                                  15.000  -       16.000             5    99.99
+                                  16.000  -       17.000             4   100.00

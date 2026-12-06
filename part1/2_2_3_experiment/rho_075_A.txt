@@ -1,0 +1,50 @@
+* UIR 3, 2.2.3 | P1 load 0.75 | A: fitted H2
+* Mean interarrival time: 19.62616 s.
+* Paste into a new GPSS World Model and select Create Simulation.
+MeanService EQU    24.532700000000
+
+WaitTime QTABLE    AllWait,5,5,100
+Sojourn  TABLE     M1,5,5,100
+
+PROCEDURE H2Gap() BEGIN
+    IF (Uniform(5,0,1) < 0.25) THEN
+        RETURN Exponential(6,0,52.468861852972);
+    RETURN Exponential(7,0,8.678592715676);
+END;
+         GENERATE  (H2Gap()),,,50100
+         TRANSFER  .600,,RouteOne
+         TRANSFER  .625,RouteThree,RouteTwo
+
+RouteOne TEST L    Q$LineOne,1,Lost
+         QUEUE     LineOne
+         QUEUE     AllWait
+         SEIZE     ServerOne
+         DEPART    LineOne
+         DEPART    AllWait
+         ADVANCE   (Exponential(2,0,MeanService))
+         RELEASE   ServerOne
+         TRANSFER  ,Served
+
+RouteTwo TEST L    Q$LineTwo,1,Lost
+         QUEUE     LineTwo
+         QUEUE     AllWait
+         SEIZE     ServerTwo
+         DEPART    LineTwo
+         DEPART    AllWait
+         ADVANCE   (Exponential(3,0,MeanService))
+         RELEASE   ServerTwo
+         TRANSFER  ,Served
+
+RouteThree GATE NU ServerThree,Lost
+         SEIZE     ServerThree
+         QUEUE     AllWait
+         DEPART    AllWait
+         ADVANCE   (Exponential(4,0,MeanService))
+         RELEASE   ServerThree
+         TRANSFER  ,Served
+
+Served   TABULATE  Sojourn
+         TERMINATE 1
+Lost     TERMINATE 1
+
+         START     50100

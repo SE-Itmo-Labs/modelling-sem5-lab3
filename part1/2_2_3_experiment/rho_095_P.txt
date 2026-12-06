@@ -1,0 +1,46 @@
+* UIR 3, 2.2.3 | P1 load 0.95 | P: Poisson
+* Mean interarrival time: 19.62616 s.
+* Paste into a new GPSS World Model and select Create Simulation.
+MeanService EQU    31.074753333333
+
+WaitTime QTABLE    AllWait,5,5,100
+Sojourn  TABLE     M1,5,5,100
+
+
+         GENERATE  (Exponential(5,0,19.62616)),,,50100
+         TRANSFER  .600,,RouteOne
+         TRANSFER  .625,RouteThree,RouteTwo
+
+RouteOne TEST L    Q$LineOne,1,Lost
+         QUEUE     LineOne
+         QUEUE     AllWait
+         SEIZE     ServerOne
+         DEPART    LineOne
+         DEPART    AllWait
+         ADVANCE   (Exponential(2,0,MeanService))
+         RELEASE   ServerOne
+         TRANSFER  ,Served
+
+RouteTwo TEST L    Q$LineTwo,1,Lost
+         QUEUE     LineTwo
+         QUEUE     AllWait
+         SEIZE     ServerTwo
+         DEPART    LineTwo
+         DEPART    AllWait
+         ADVANCE   (Exponential(3,0,MeanService))
+         RELEASE   ServerTwo
+         TRANSFER  ,Served
+
+RouteThree GATE NU ServerThree,Lost
+         SEIZE     ServerThree
+         QUEUE     AllWait
+         DEPART    AllWait
+         ADVANCE   (Exponential(4,0,MeanService))
+         RELEASE   ServerThree
+         TRANSFER  ,Served
+
+Served   TABULATE  Sojourn
+         TERMINATE 1
+Lost     TERMINATE 1
+
+         START     50100

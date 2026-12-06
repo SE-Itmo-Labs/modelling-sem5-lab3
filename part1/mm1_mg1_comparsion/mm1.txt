@@ -1,0 +1,17 @@
+* M/M/1
+* Time unit: seconds. Paste into a new GPSS World Model.
+* Mean interarrival time = 2, mean service time = 1, rho = 0.5.
+
+WaitTime QTABLE    AllWait,0.25,0.25,100
+Sojourn  TABLE     M1,0.25,0.25,100
+
+         GENERATE  (Exponential(1,0,2)),,,50000
+         QUEUE     AllWait
+         SEIZE     Server
+         DEPART    AllWait
+         ADVANCE   (Exponential(2,0,1))
+         RELEASE   Server
+         TABULATE  Sojourn
+         TERMINATE 1
+
+         START     50000

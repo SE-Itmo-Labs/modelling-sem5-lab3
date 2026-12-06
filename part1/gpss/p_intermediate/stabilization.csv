@@ -1,0 +1,6 @@
+﻿target_load,source,arrivals_5pct,reference_arrivals
+0.1,GPSS World,20000,50000
+0.3,Python,5000,50000
+0.5,Python,20000,50000
+0.7,Python,10000,50000
+0.9,GPSS World,20000,50000
