@@ -1,0 +1,1402 @@
+* Poisson arrivals. Jobs leave the network when they take 1 -> 0.
+* Model M2, variant A=29 / B=10. All times are in seconds.
+* ServiceLaw: 1 = exponential, 2 = Erlang-2, 3 = hyperexponential.
+ServiceLaw EQU 1
+WarmupSec  EQU 100000
+MeasureSec EQU 1000000
+* MeanGap = 1 / closed-network throughput for paired experiments.
+MeanGap EQU 101.895
+
+* Mean service times and the probability of the short hyperexponential branch.
+MeanService1 EQU 10
+MeanService2 EQU 12
+MeanService3 EQU 15.5
+MeanService4 EQU 25
+PhaseProb EQU 0.887298
+
+* Number of servers in each node.
+Servers1 STORAGE 2
+Servers2 STORAGE 1
+Servers3 STORAGE 2
+Servers4 STORAGE 1
+
+CycleTime TABLE M1,100,100,21
+CycleWait TABLE P$WaitTotal,100,100,21
+
+         GENERATE (Exponential(2,0,MeanGap))
+         QUEUE NetworkJobs
+* One unlimited FIFO queue per node. Accumulate all waits in a cycle.
+NewCycle MARK
+         ASSIGN WaitTotal,0
+AtNode1  ASSIGN WaitStart,AC1
+         QUEUE Line1
+         ENTER Servers1
+         DEPART Line1
+         ASSIGN WaitTotal+,(AC1-P$WaitStart)
+         ADVANCE (Exponential(3,0,MeanService1))
+         LEAVE Servers1
+
+* Routing from node 1: p10=.20, p12=.80*.625=.50, p13=.80*.375=.30.
+         TRANSFER .20,,CycleDone
+         TRANSFER .625,AtNode3,AtNode2
+
+AtNode2  ASSIGN WaitStart,AC1
+         QUEUE Line2
+         ENTER Servers2
+         DEPART Line2
+         ASSIGN WaitTotal+,(AC1-P$WaitStart)
+
+* A single server is held throughout both Erlang phases.
+         TEST E ServiceLaw,1,NonExp
+         ADVANCE (Exponential(4,0,MeanService2))
+         TRANSFER ,Finish2
+NonExp   TEST E ServiceLaw,2,HyperExp
+         ADVANCE (Exponential(4,0,MeanService2/2)+Exponential(7,0,MeanService2/2))
+         TRANSFER ,Finish2
+HyperExp TEST L (Uniform(8,0,1)),PhaseProb,LongPhase
+         ADVANCE (Exponential(4,0,(MeanService2/2)/PhaseProb))
+         TRANSFER ,Finish2
+LongPhase ADVANCE (Exponential(4,0,(MeanService2/2)/(1-PhaseProb)))
+Finish2  LEAVE Servers2
+         TRANSFER ,AtNode4
+
+AtNode3  ASSIGN WaitStart,AC1
+         QUEUE Line3
+         ENTER Servers3
+         DEPART Line3
+         ASSIGN WaitTotal+,(AC1-P$WaitStart)
+         ADVANCE (Exponential(5,0,MeanService3))
+         LEAVE Servers3
+
+AtNode4  ASSIGN WaitStart,AC1
+         QUEUE Line4
+         ENTER Servers4
+         DEPART Line4
+         ASSIGN WaitTotal+,(AC1-P$WaitStart)
+         ADVANCE (Exponential(6,0,MeanService4))
+         LEAVE Servers4
+         TRANSFER ,AtNode1
+
+* A passage is counted only on 1 -> 0.
+CycleDone TABULATE CycleTime
+         TABULATE CycleWait
+         SAVEVALUE Completed+,1
+         DEPART NetworkJobs
+         TERMINATE
+
+* Two timers stop the warmup and the measurement period.
+         GENERATE ,,WarmupSec,1,127
+         TERMINATE 1
+         GENERATE ,,(WarmupSec+MeasureSec),1,127
+         SAVEVALUE Throughput,(X$Completed/MeasureSec)
+         TERMINATE 1
+
+         START 1,NP
+         RESET
+         INITIAL X$Completed,0
+         START 1
+
+
+
+
+              GPSS World Simulation Report - Untitled Model 3.20.1
+
+
+                   Tuesday, December 08, 2026 00:55:04  
+
+           START TIME           END TIME  BLOCKS  FACILITIES  STORAGES
+           100000.000        1100000.000    55        0          4
+
+
+              NAME                       VALUE  
+          ATNODE1                         5.000
+          ATNODE2                        14.000
+          ATNODE3                        31.000
+          ATNODE4                        38.000
+          COMPLETED                   10022.000
+          CYCLEDONE                      46.000
+          CYCLETIME                   10013.000
+          CYCLEWAIT                   10014.000
+          FINISH2                        29.000
+          HYPEREXP                       25.000
+          LINE1                       10018.000
+          LINE2                       10019.000
+          LINE3                       10021.000
+          LINE4                       10020.000
+          LONGPHASE                      28.000
+          MEANGAP                       101.895
+          MEANSERVICE1                   10.000
+          MEANSERVICE2                   12.000
+          MEANSERVICE3                   15.500
+          MEANSERVICE4                   25.000
+          MEASURESEC                1000000.000
+          NETWORKJOBS                 10015.000
+          NEWCYCLE                        3.000
+          NONEXP                         22.000
+          PHASEPROB                       0.887
+          SERVERS1                    10009.000
+          SERVERS2                    10010.000
+          SERVERS3                    10011.000
+          SERVERS4                    10012.000
+          SERVICELAW                      1.000
+          THROUGHPUT                  10023.000
+          WAITSTART                   10017.000
+          WAITTOTAL                   10016.000
+          WARMUPSEC                  100000.000
+
+
+ LABEL              LOC  BLOCK TYPE     ENTRY COUNT CURRENT COUNT RETRY
+                    1    GENERATE          9740             0       0
+                    2    QUEUE             9740             0       0
+NEWCYCLE            3    MARK              9740             0       0
+                    4    ASSIGN            9740             0       0
+ATNODE1             5    ASSIGN           48980             0       0
+                    6    QUEUE            48980             0       0
+                    7    ENTER            48980             0       0
+                    8    DEPART           48980             0       0
+                    9    ASSIGN           48980             0       0
+                   10    ADVANCE          48980             0       0
+                   11    LEAVE            48980             0       0
+                   12    TRANSFER         48980             0       0
+                   13    TRANSFER         39237             0       0
+ATNODE2            14    ASSIGN           24554             0       0
+                   15    QUEUE            24554             0       0
+                   16    ENTER            24554             0       0
+                   17    DEPART           24554             0       0
+                   18    ASSIGN           24554             0       0
+                   19    TEST             24554             0       0
+                   20    ADVANCE          24554             0       0
+                   21    TRANSFER         24554             0       0
+NONEXP             22    TEST                 0             0       0
+                   23    ADVANCE              0             0       0
+                   24    TRANSFER             0             0       0
+HYPEREXP           25    TEST                 0             0       0
+                   26    ADVANCE              0             0       0
+                   27    TRANSFER             0             0       0
+LONGPHASE          28    ADVANCE              0             0       0
+FINISH2            29    LEAVE            24554             0       0
+                   30    TRANSFER         24554             0       0
+ATNODE3            31    ASSIGN           14683             0       0
+                   32    QUEUE            14683             0       0
+                   33    ENTER            14683             0       0
+                   34    DEPART           14683             0       0
+                   35    ASSIGN           14683             0       0
+                   36    ADVANCE          14683             0       0
+                   37    LEAVE            14683             0       0
+ATNODE4            38    ASSIGN           39237             0       0
+                   39    QUEUE            39245             5       0
+                   40    ENTER            39240             0       0
+                   41    DEPART           39240             0       0
+                   42    ASSIGN           39240             0       0
+                   43    ADVANCE          39241             1       0
+                   44    LEAVE            39240             0       0
+                   45    TRANSFER         39240             0       0
+CYCLEDONE          46    TABULATE          9743             0       0
+                   47    TABULATE          9743             0       0
+                   48    SAVEVALUE         9743             0       0
+                   49    DEPART            9743             0       0
+                   50    TERMINATE         9743             0       0
+                   51    GENERATE             0             0       0
+                   52    TERMINATE            0             0       0
+                   53    GENERATE             1             0       0
+                   54    SAVEVALUE            1             0       0
+                   55    TERMINATE            1             0       0
+
+
+QUEUE              MAX CONT. ENTRY ENTRY(0) AVE.CONT. AVE.TIME   AVE.(-0) RETRY
+ NETWORKJOBS       115    6   9749      0    37.373   3833.474   3833.474   0
+ LINE1               6    0  48980  44376     0.030      0.604      6.429   0
+ LINE2               9    0  24554  17163     0.129      5.239     17.404   0
+ LINE4             114    5  39245    856    35.217    897.371    917.381   0
+ LINE3               2    0  14683  14384     0.002      0.160      7.843   0
+
+
+STORAGE            CAP. REM. MIN. MAX.  ENTRIES AVL.  AVE.C. UTIL. RETRY DELAY
+ SERVERS1            2    2   0     2    48980   1    0.489  0.244    0    0
+ SERVERS2            1    1   0     1    24554   1    0.298  0.298    0    0
+ SERVERS3            2    2   0     2    14683   1    0.228  0.114    0    0
+ SERVERS4            1    0   0     1    39241   1    0.980  0.980    0    5
+
+
+TABLE              MEAN    STD.DEV.       RANGE           RETRY FREQUENCY CUM.%
+ CYCLETIME      3835.842 6309.068                           0
+                                       _  -      100.000          2001    20.54
+                                 100.000  -      200.000           253    23.13
+                                 200.000  -      300.000           291    26.12
+                                 300.000  -      400.000           275    28.94
+                                 400.000  -      500.000           252    31.53
+                                 500.000  -      600.000           237    33.96
+                                 600.000  -      700.000           230    36.32
+                                 700.000  -      800.000           235    38.74
+                                 800.000  -      900.000           181    40.59
+                                 900.000  -     1000.000           161    42.25
+                                1000.000  -     1100.000           160    43.89
+                                1100.000  -     1200.000           149    45.42
+                                1200.000  -     1300.000           157    47.03
+                                1300.000  -     1400.000           150    48.57
+                                1400.000  -     1500.000           155    50.16
+                                1500.000  -     1600.000           167    51.87
+                                1600.000  -     1700.000           147    53.38
+                                1700.000  -     1800.000           145    54.87
+                                1800.000  -     1900.000           136    56.27
+                                1900.000  -     2000.000           127    57.57
+                                2000.000  -  _                    4134   100.00
+ CYCLEWAIT      3631.025 6164.448                           0
+                                       _  -      100.000          2242    23.01
+                                 100.000  -      200.000           352    26.62
+                                 200.000  -      300.000           296    29.66
+                                 300.000  -      400.000           272    32.45
+                                 400.000  -      500.000           271    35.24
+                                 500.000  -      600.000           240    37.70
+                                 600.000  -      700.000           234    40.10
+                                 700.000  -      800.000           195    42.10
+                                 800.000  -      900.000           174    43.89
+                                 900.000  -     1000.000           159    45.52
+                                1000.000  -     1100.000           162    47.18
+                                1100.000  -     1200.000           152    48.74
+                                1200.000  -     1300.000           119    49.96
+                                1300.000  -     1400.000           149    51.49
+                                1400.000  -     1500.000           161    53.15
+                                1500.000  -     1600.000           141    54.59
+                                1600.000  -     1700.000           148    56.11
+                                1700.000  -     1800.000           146    57.61
+                                1800.000  -     1900.000           116    58.80
+                                1900.000  -     2000.000           115    59.98
+                                2000.000  -  _                    3899   100.00
+
+
+SAVEVALUE               RETRY       VALUE
+ COMPLETED                0       9743.000                            
+ THROUGHPUT               0          0.010                            
+
+
+FEC XN   PRI         BDT      ASSEM  CURRENT  NEXT  PARAMETER    VALUE
+ 10680    0     1100023.995   10680      0      1
+ 10677    0     1100081.967   10677     43     44
+                                                    WAITSTART 1099697.186
+                                                    WAITTOTAL   409.172
+
+
+* Poisson arrivals. Jobs leave the network when they take 1 -> 0.
+* Model M2, variant A=29 / B=10. All times are in seconds.
+* ServiceLaw: 1 = exponential, 2 = Erlang-2, 3 = hyperexponential.
+ServiceLaw EQU 1
+WarmupSec  EQU 100000
+MeasureSec EQU 1000000
+* MeanGap = 1 / closed-network throughput for paired experiments.
+MeanGap EQU 125
+
+* Mean service times and the probability of the short hyperexponential branch.
+MeanService1 EQU 10
+MeanService2 EQU 12
+MeanService3 EQU 15.5
+MeanService4 EQU 25
+PhaseProb EQU 0.887298
+
+* Number of servers in each node.
+Servers1 STORAGE 2
+Servers2 STORAGE 1
+Servers3 STORAGE 2
+Servers4 STORAGE 1
+
+CycleTime TABLE M1,100,100,21
+CycleWait TABLE P$WaitTotal,100,100,21
+
+         GENERATE (Exponential(2,0,MeanGap))
+         QUEUE NetworkJobs
+* One unlimited FIFO queue per node. Accumulate all waits in a cycle.
+NewCycle MARK
+         ASSIGN WaitTotal,0
+AtNode1  ASSIGN WaitStart,AC1
+         QUEUE Line1
+         ENTER Servers1
+         DEPART Line1
+         ASSIGN WaitTotal+,(AC1-P$WaitStart)
+         ADVANCE (Exponential(3,0,MeanService1))
+         LEAVE Servers1
+
+* Routing from node 1: p10=.20, p12=.80*.625=.50, p13=.80*.375=.30.
+         TRANSFER .20,,CycleDone
+         TRANSFER .625,AtNode3,AtNode2
+
+AtNode2  ASSIGN WaitStart,AC1
+         QUEUE Line2
+         ENTER Servers2
+         DEPART Line2
+         ASSIGN WaitTotal+,(AC1-P$WaitStart)
+
+* A single server is held throughout both Erlang phases.
+         TEST E ServiceLaw,1,NonExp
+         ADVANCE (Exponential(4,0,MeanService2))
+         TRANSFER ,Finish2
+NonExp   TEST E ServiceLaw,2,HyperExp
+         ADVANCE (Exponential(4,0,MeanService2/2)+Exponential(7,0,MeanService2/2))
+         TRANSFER ,Finish2
+HyperExp TEST L (Uniform(8,0,1)),PhaseProb,LongPhase
+         ADVANCE (Exponential(4,0,(MeanService2/2)/PhaseProb))
+         TRANSFER ,Finish2
+LongPhase ADVANCE (Exponential(4,0,(MeanService2/2)/(1-PhaseProb)))
+Finish2  LEAVE Servers2
+         TRANSFER ,AtNode4
+
+AtNode3  ASSIGN WaitStart,AC1
+         QUEUE Line3
+         ENTER Servers3
+         DEPART Line3
+         ASSIGN WaitTotal+,(AC1-P$WaitStart)
+         ADVANCE (Exponential(5,0,MeanService3))
+         LEAVE Servers3
+
+AtNode4  ASSIGN WaitStart,AC1
+         QUEUE Line4
+         ENTER Servers4
+         DEPART Line4
+         ASSIGN WaitTotal+,(AC1-P$WaitStart)
+         ADVANCE (Exponential(6,0,MeanService4))
+         LEAVE Servers4
+         TRANSFER ,AtNode1
+
+* A passage is counted only on 1 -> 0.
+CycleDone TABULATE CycleTime
+         TABULATE CycleWait
+         SAVEVALUE Completed+,1
+         DEPART NetworkJobs
+         TERMINATE
+
+* Two timers stop the warmup and the measurement period.
+         GENERATE ,,WarmupSec,1,127
+         TERMINATE 1
+         GENERATE ,,(WarmupSec+MeasureSec),1,127
+         SAVEVALUE Throughput,(X$Completed/MeasureSec)
+         TERMINATE 1
+
+         START 1,NP
+         RESET
+         INITIAL X$Completed,0
+         START 1
+
+
+
+
+              GPSS World Simulation Report - Untitled Model 3.21.1
+
+
+                   Tuesday, December 08, 2026 00:55:27  
+
+           START TIME           END TIME  BLOCKS  FACILITIES  STORAGES
+           100000.000        1100000.000    55        0          4
+
+
+              NAME                       VALUE  
+          ATNODE1                         5.000
+          ATNODE2                        14.000
+          ATNODE3                        31.000
+          ATNODE4                        38.000
+          COMPLETED                   10022.000
+          CYCLEDONE                      46.000
+          CYCLETIME                   10013.000
+          CYCLEWAIT                   10014.000
+          FINISH2                        29.000
+          HYPEREXP                       25.000
+          LINE1                       10018.000
+          LINE2                       10019.000
+          LINE3                       10021.000
+          LINE4                       10020.000
+          LONGPHASE                      28.000
+          MEANGAP                       125.000
+          MEANSERVICE1                   10.000
+          MEANSERVICE2                   12.000
+          MEANSERVICE3                   15.500
+          MEANSERVICE4                   25.000
+          MEASURESEC                1000000.000
+          NETWORKJOBS                 10015.000
+          NEWCYCLE                        3.000
+          NONEXP                         22.000
+          PHASEPROB                       0.887
+          SERVERS1                    10009.000
+          SERVERS2                    10010.000
+          SERVERS3                    10011.000
+          SERVERS4                    10012.000
+          SERVICELAW                      1.000
+          THROUGHPUT                  10023.000
+          WAITSTART                   10017.000
+          WAITTOTAL                   10016.000
+          WARMUPSEC                  100000.000
+
+
+ LABEL              LOC  BLOCK TYPE     ENTRY COUNT CURRENT COUNT RETRY
+                    1    GENERATE          7918             0       0
+                    2    QUEUE             7918             0       0
+NEWCYCLE            3    MARK              7918             0       0
+                    4    ASSIGN            7918             0       0
+ATNODE1             5    ASSIGN           39935             0       0
+                    6    QUEUE            39935             0       0
+                    7    ENTER            39935             0       0
+                    8    DEPART           39935             0       0
+                    9    ASSIGN           39935             0       0
+                   10    ADVANCE          39936             1       0
+                   11    LEAVE            39935             0       0
+                   12    TRANSFER         39935             0       0
+                   13    TRANSFER         32013             0       0
+ATNODE2            14    ASSIGN           19999             0       0
+                   15    QUEUE            19999             0       0
+                   16    ENTER            19999             0       0
+                   17    DEPART           19999             0       0
+                   18    ASSIGN           19999             0       0
+                   19    TEST             19999             0       0
+                   20    ADVANCE          20000             0       0
+                   21    TRANSFER         20000             0       0
+NONEXP             22    TEST                 0             0       0
+                   23    ADVANCE              0             0       0
+                   24    TRANSFER             0             0       0
+HYPEREXP           25    TEST                 0             0       0
+                   26    ADVANCE              0             0       0
+                   27    TRANSFER             0             0       0
+LONGPHASE          28    ADVANCE              0             0       0
+FINISH2            29    LEAVE            20000             0       0
+                   30    TRANSFER         20000             0       0
+ATNODE3            31    ASSIGN           12014             0       0
+                   32    QUEUE            12014             0       0
+                   33    ENTER            12014             0       0
+                   34    DEPART           12014             0       0
+                   35    ASSIGN           12014             0       0
+                   36    ADVANCE          12015             0       0
+                   37    LEAVE            12015             0       0
+ATNODE4            38    ASSIGN           32015             0       0
+                   39    QUEUE            32016             0       0
+                   40    ENTER            32016             0       0
+                   41    DEPART           32016             0       0
+                   42    ASSIGN           32016             0       0
+                   43    ADVANCE          32017             0       0
+                   44    LEAVE            32017             0       0
+                   45    TRANSFER         32017             0       0
+CYCLEDONE          46    TABULATE          7922             0       0
+                   47    TABULATE          7922             0       0
+                   48    SAVEVALUE         7922             0       0
+                   49    DEPART            7922             0       0
+                   50    TERMINATE         7922             0       0
+                   51    GENERATE             0             0       0
+                   52    TERMINATE            0             0       0
+                   53    GENERATE             1             0       0
+                   54    SAVEVALUE            1             0       0
+                   55    TERMINATE            1             0       0
+
+
+QUEUE              MAX CONT. ENTRY ENTRY(0) AVE.CONT. AVE.TIME   AVE.(-0) RETRY
+ NETWORKJOBS        32    1   7923      0     4.747    599.175    599.175   0
+ LINE1               5    0  39935  37207     0.017      0.426      6.232   0
+ LINE2               7    0  19999  15053     0.082      4.111     16.621   0
+ LINE4              31    0  32016   6304     3.018     94.263    117.374   0
+ LINE3               3    0  12014  11825     0.002      0.133      8.458   0
+
+
+STORAGE            CAP. REM. MIN. MAX.  ENTRIES AVL.  AVE.C. UTIL. RETRY DELAY
+ SERVERS1            2    1   0     2    39936   1    0.397  0.199    0    0
+ SERVERS2            1    1   0     1    20000   1    0.243  0.243    0    0
+ SERVERS3            2    2   0     2    12015   1    0.187  0.093    0    0
+ SERVERS4            1    1   0     1    32017   1    0.801  0.801    0    0
+
+
+TABLE              MEAN    STD.DEV.       RANGE           RETRY FREQUENCY CUM.%
+ CYCLETIME       599.442  875.041                           0
+                                       _  -      100.000          2209    27.88
+                                 100.000  -      200.000           984    40.31
+                                 200.000  -      300.000           700    49.14
+                                 300.000  -      400.000           618    56.94
+                                 400.000  -      500.000           506    63.33
+                                 500.000  -      600.000           402    68.40
+                                 600.000  -      700.000           332    72.60
+                                 700.000  -      800.000           253    75.79
+                                 800.000  -      900.000           249    78.93
+                                 900.000  -     1000.000           205    81.52
+                                1000.000  -     1100.000           166    83.62
+                                1100.000  -     1200.000           142    85.41
+                                1200.000  -     1300.000           138    87.15
+                                1300.000  -     1400.000           109    88.53
+                                1400.000  -     1500.000            92    89.69
+                                1500.000  -     1600.000            89    90.81
+                                1600.000  -     1700.000            94    92.00
+                                1700.000  -     1800.000            51    92.64
+                                1800.000  -     1900.000            61    93.41
+                                1900.000  -     2000.000            49    94.03
+                                2000.000  -  _                     473   100.00
+ CYCLEWAIT       393.784  724.292                           0
+                                       _  -      100.000          3584    45.24
+                                 100.000  -      200.000           970    57.49
+                                 200.000  -      300.000           652    65.72
+                                 300.000  -      400.000           503    72.07
+                                 400.000  -      500.000           384    76.91
+                                 500.000  -      600.000           268    80.30
+                                 600.000  -      700.000           220    83.07
+                                 700.000  -      800.000           188    85.45
+                                 800.000  -      900.000           170    87.59
+                                 900.000  -     1000.000           104    88.90
+                                1000.000  -     1100.000           108    90.27
+                                1100.000  -     1200.000            94    91.45
+                                1200.000  -     1300.000            79    92.45
+                                1300.000  -     1400.000            76    93.41
+                                1400.000  -     1500.000            54    94.09
+                                1500.000  -     1600.000            51    94.74
+                                1600.000  -     1700.000            48    95.34
+                                1700.000  -     1800.000            41    95.86
+                                1800.000  -     1900.000            33    96.28
+                                1900.000  -     2000.000            25    96.59
+                                2000.000  -  _                     270   100.00
+
+
+SAVEVALUE               RETRY       VALUE
+ COMPLETED                0       7922.000                            
+ THROUGHPUT               0          0.008                            
+
+
+FEC XN   PRI         BDT      ASSEM  CURRENT  NEXT  PARAMETER    VALUE
+  8700    0     1100022.421   8700     10     11
+                                                    WAITSTART 1099996.577
+                                                    WAITTOTAL    74.775
+  8701    0     1100070.688   8701      0      1
+
+
+* Poisson arrivals. Jobs leave the network when they take 1 -> 0.
+* Model M2, variant A=29 / B=10. All times are in seconds.
+* ServiceLaw: 1 = exponential, 2 = Erlang-2, 3 = hyperexponential.
+ServiceLaw EQU 1
+WarmupSec  EQU 100000
+MeasureSec EQU 1000000
+* MeanGap = 1 / closed-network throughput for paired experiments.
+MeanGap EQU 117.647
+
+* Mean service times and the probability of the short hyperexponential branch.
+MeanService1 EQU 10
+MeanService2 EQU 12
+MeanService3 EQU 15.5
+MeanService4 EQU 25
+PhaseProb EQU 0.887298
+
+* Number of servers in each node.
+Servers1 STORAGE 2
+Servers2 STORAGE 1
+Servers3 STORAGE 2
+Servers4 STORAGE 1
+
+CycleTime TABLE M1,100,100,21
+CycleWait TABLE P$WaitTotal,100,100,21
+
+         GENERATE (Exponential(2,0,MeanGap))
+         QUEUE NetworkJobs
+* One unlimited FIFO queue per node. Accumulate all waits in a cycle.
+NewCycle MARK
+         ASSIGN WaitTotal,0
+AtNode1  ASSIGN WaitStart,AC1
+         QUEUE Line1
+         ENTER Servers1
+         DEPART Line1
+         ASSIGN WaitTotal+,(AC1-P$WaitStart)
+         ADVANCE (Exponential(3,0,MeanService1))
+         LEAVE Servers1
+
+* Routing from node 1: p10=.20, p12=.80*.625=.50, p13=.80*.375=.30.
+         TRANSFER .20,,CycleDone
+         TRANSFER .625,AtNode3,AtNode2
+
+AtNode2  ASSIGN WaitStart,AC1
+         QUEUE Line2
+         ENTER Servers2
+         DEPART Line2
+         ASSIGN WaitTotal+,(AC1-P$WaitStart)
+
+* A single server is held throughout both Erlang phases.
+         TEST E ServiceLaw,1,NonExp
+         ADVANCE (Exponential(4,0,MeanService2))
+         TRANSFER ,Finish2
+NonExp   TEST E ServiceLaw,2,HyperExp
+         ADVANCE (Exponential(4,0,MeanService2/2)+Exponential(7,0,MeanService2/2))
+         TRANSFER ,Finish2
+HyperExp TEST L (Uniform(8,0,1)),PhaseProb,LongPhase
+         ADVANCE (Exponential(4,0,(MeanService2/2)/PhaseProb))
+         TRANSFER ,Finish2
+LongPhase ADVANCE (Exponential(4,0,(MeanService2/2)/(1-PhaseProb)))
+Finish2  LEAVE Servers2
+         TRANSFER ,AtNode4
+
+AtNode3  ASSIGN WaitStart,AC1
+         QUEUE Line3
+         ENTER Servers3
+         DEPART Line3
+         ASSIGN WaitTotal+,(AC1-P$WaitStart)
+         ADVANCE (Exponential(5,0,MeanService3))
+         LEAVE Servers3
+
+AtNode4  ASSIGN WaitStart,AC1
+         QUEUE Line4
+         ENTER Servers4
+         DEPART Line4
+         ASSIGN WaitTotal+,(AC1-P$WaitStart)
+         ADVANCE (Exponential(6,0,MeanService4))
+         LEAVE Servers4
+         TRANSFER ,AtNode1
+
+* A passage is counted only on 1 -> 0.
+CycleDone TABULATE CycleTime
+         TABULATE CycleWait
+         SAVEVALUE Completed+,1
+         DEPART NetworkJobs
+         TERMINATE
+
+* Two timers stop the warmup and the measurement period.
+         GENERATE ,,WarmupSec,1,127
+         TERMINATE 1
+         GENERATE ,,(WarmupSec+MeasureSec),1,127
+         SAVEVALUE Throughput,(X$Completed/MeasureSec)
+         TERMINATE 1
+
+         START 1,NP
+         RESET
+         INITIAL X$Completed,0
+         START 1
+
+
+
+
+              GPSS World Simulation Report - Untitled Model 3.22.1
+
+
+                   Tuesday, December 08, 2026 00:56:24  
+
+           START TIME           END TIME  BLOCKS  FACILITIES  STORAGES
+           100000.000        1100000.000    55        0          4
+
+
+              NAME                       VALUE  
+          ATNODE1                         5.000
+          ATNODE2                        14.000
+          ATNODE3                        31.000
+          ATNODE4                        38.000
+          COMPLETED                   10022.000
+          CYCLEDONE                      46.000
+          CYCLETIME                   10013.000
+          CYCLEWAIT                   10014.000
+          FINISH2                        29.000
+          HYPEREXP                       25.000
+          LINE1                       10018.000
+          LINE2                       10019.000
+          LINE3                       10021.000
+          LINE4                       10020.000
+          LONGPHASE                      28.000
+          MEANGAP                       117.647
+          MEANSERVICE1                   10.000
+          MEANSERVICE2                   12.000
+          MEANSERVICE3                   15.500
+          MEANSERVICE4                   25.000
+          MEASURESEC                1000000.000
+          NETWORKJOBS                 10015.000
+          NEWCYCLE                        3.000
+          NONEXP                         22.000
+          PHASEPROB                       0.887
+          SERVERS1                    10009.000
+          SERVERS2                    10010.000
+          SERVERS3                    10011.000
+          SERVERS4                    10012.000
+          SERVICELAW                      1.000
+          THROUGHPUT                  10023.000
+          WAITSTART                   10017.000
+          WAITTOTAL                   10016.000
+          WARMUPSEC                  100000.000
+
+
+ LABEL              LOC  BLOCK TYPE     ENTRY COUNT CURRENT COUNT RETRY
+                    1    GENERATE          8420             0       0
+                    2    QUEUE             8420             0       0
+NEWCYCLE            3    MARK              8420             0       0
+                    4    ASSIGN            8420             0       0
+ATNODE1             5    ASSIGN           42385             0       0
+                    6    QUEUE            42385             0       0
+                    7    ENTER            42385             0       0
+                    8    DEPART           42385             0       0
+                    9    ASSIGN           42385             0       0
+                   10    ADVANCE          42385             1       0
+                   11    LEAVE            42384             0       0
+                   12    TRANSFER         42384             0       0
+                   13    TRANSFER         33985             0       0
+ATNODE2            14    ASSIGN           21225             0       0
+                   15    QUEUE            21225             0       0
+                   16    ENTER            21225             0       0
+                   17    DEPART           21225             0       0
+                   18    ASSIGN           21225             0       0
+                   19    TEST             21225             0       0
+                   20    ADVANCE          21225             0       0
+                   21    TRANSFER         21225             0       0
+NONEXP             22    TEST                 0             0       0
+                   23    ADVANCE              0             0       0
+                   24    TRANSFER             0             0       0
+HYPEREXP           25    TEST                 0             0       0
+                   26    ADVANCE              0             0       0
+                   27    TRANSFER             0             0       0
+LONGPHASE          28    ADVANCE              0             0       0
+FINISH2            29    LEAVE            21225             0       0
+                   30    TRANSFER         21225             0       0
+ATNODE3            31    ASSIGN           12760             0       0
+                   32    QUEUE            12760             0       0
+                   33    ENTER            12760             0       0
+                   34    DEPART           12760             0       0
+                   35    ASSIGN           12760             0       0
+                   36    ADVANCE          12760             0       0
+                   37    LEAVE            12760             0       0
+ATNODE4            38    ASSIGN           33985             0       0
+                   39    QUEUE            33985            19       0
+                   40    ENTER            33966             0       0
+                   41    DEPART           33966             0       0
+                   42    ASSIGN           33966             0       0
+                   43    ADVANCE          33966             1       0
+                   44    LEAVE            33965             0       0
+                   45    TRANSFER         33965             0       0
+CYCLEDONE          46    TABULATE          8399             0       0
+                   47    TABULATE          8399             0       0
+                   48    SAVEVALUE         8399             0       0
+                   49    DEPART            8399             0       0
+                   50    TERMINATE         8399             0       0
+                   51    GENERATE             0             0       0
+                   52    TERMINATE            0             0       0
+                   53    GENERATE             1             0       0
+                   54    SAVEVALUE            1             0       0
+                   55    TERMINATE            1             0       0
+
+
+QUEUE              MAX CONT. ENTRY ENTRY(0) AVE.CONT. AVE.TIME   AVE.(-0) RETRY
+ NETWORKJOBS        37   21   8420      0     6.487    770.373    770.373   0
+ LINE1               7    0  42385  39287     0.020      0.463      6.336   0
+ LINE2               7    0  21225  15721     0.094      4.445     17.140   0
+ LINE4              35   19  33985   5118     4.644    136.636    160.861   0
+ LINE3               3    0  12760  12544     0.002      0.147      8.678   0
+
+
+STORAGE            CAP. REM. MIN. MAX.  ENTRIES AVL.  AVE.C. UTIL. RETRY DELAY
+ SERVERS1            2    1   0     2    42385   1    0.422  0.211    0    0
+ SERVERS2            1    1   0     1    21225   1    0.258  0.258    0    0
+ SERVERS3            2    2   0     2    12760   1    0.198  0.099    0    0
+ SERVERS4            1    0   0     1    33966   1    0.850  0.850    0   19
+
+
+TABLE              MEAN    STD.DEV.       RANGE           RETRY FREQUENCY CUM.%
+ CYCLETIME       769.340 1165.439                           0
+                                       _  -      100.000          2167    25.80
+                                 100.000  -      200.000           820    35.56
+                                 200.000  -      300.000           776    44.80
+                                 300.000  -      400.000           562    51.49
+                                 400.000  -      500.000           509    57.55
+                                 500.000  -      600.000           447    62.88
+                                 600.000  -      700.000           347    67.01
+                                 700.000  -      800.000           282    70.37
+                                 800.000  -      900.000           249    73.33
+                                 900.000  -     1000.000           218    75.93
+                                1000.000  -     1100.000           192    78.21
+                                1100.000  -     1200.000           179    80.34
+                                1200.000  -     1300.000           150    82.13
+                                1300.000  -     1400.000           115    83.50
+                                1400.000  -     1500.000           123    84.96
+                                1500.000  -     1600.000           103    86.19
+                                1600.000  -     1700.000           102    87.40
+                                1700.000  -     1800.000           116    88.78
+                                1800.000  -     1900.000            71    89.63
+                                1900.000  -     2000.000            74    90.51
+                                2000.000  -  _                     797   100.00
+ CYCLEWAIT       564.095 1021.329                           0
+                                       _  -      100.000          3326    39.60
+                                 100.000  -      200.000           925    50.61
+                                 200.000  -      300.000           651    58.36
+                                 300.000  -      400.000           531    64.69
+                                 400.000  -      500.000           391    69.34
+                                 500.000  -      600.000           310    73.03
+                                 600.000  -      700.000           265    76.19
+                                 700.000  -      800.000           235    78.99
+                                 800.000  -      900.000           191    81.26
+                                 900.000  -     1000.000           164    83.21
+                                1000.000  -     1100.000           154    85.05
+                                1100.000  -     1200.000           109    86.34
+                                1200.000  -     1300.000           102    87.56
+                                1300.000  -     1400.000            99    88.74
+                                1400.000  -     1500.000            82    89.71
+                                1500.000  -     1600.000            80    90.67
+                                1600.000  -     1700.000            65    91.44
+                                1700.000  -     1800.000            68    92.25
+                                1800.000  -     1900.000            58    92.94
+                                1900.000  -     2000.000            44    93.46
+                                2000.000  -  _                     549   100.00
+
+
+SAVEVALUE               RETRY       VALUE
+ COMPLETED                0       8399.000                            
+ THROUGHPUT               0          0.008                            
+
+
+FEC XN   PRI         BDT      ASSEM  CURRENT  NEXT  PARAMETER    VALUE
+  9233    0     1100000.035   9233     10     11
+                                                    WAITSTART 1099968.719
+                                                    WAITTOTAL   355.140
+  9222    0     1100068.010   9222     43     44
+                                                    WAITSTART 1099619.972
+                                                    WAITTOTAL  1210.917
+  9240    0     1100107.140   9240      0      1
+
+
+* Poisson arrivals. Jobs leave the network when they take 1 -> 0.
+* Model M2, variant A=29 / B=10. All times are in seconds.
+* ServiceLaw: 1 = exponential, 2 = Erlang-2, 3 = hyperexponential.
+ServiceLaw EQU 1
+WarmupSec  EQU 100000
+MeasureSec EQU 1000000
+* MeanGap = 1 / closed-network throughput for paired experiments.
+MeanGap EQU 111.111
+
+* Mean service times and the probability of the short hyperexponential branch.
+MeanService1 EQU 10
+MeanService2 EQU 12
+MeanService3 EQU 15.5
+MeanService4 EQU 25
+PhaseProb EQU 0.887298
+
+* Number of servers in each node.
+Servers1 STORAGE 2
+Servers2 STORAGE 1
+Servers3 STORAGE 2
+Servers4 STORAGE 1
+
+CycleTime TABLE M1,100,100,21
+CycleWait TABLE P$WaitTotal,100,100,21
+
+         GENERATE (Exponential(2,0,MeanGap))
+         QUEUE NetworkJobs
+* One unlimited FIFO queue per node. Accumulate all waits in a cycle.
+NewCycle MARK
+         ASSIGN WaitTotal,0
+AtNode1  ASSIGN WaitStart,AC1
+         QUEUE Line1
+         ENTER Servers1
+         DEPART Line1
+         ASSIGN WaitTotal+,(AC1-P$WaitStart)
+         ADVANCE (Exponential(3,0,MeanService1))
+         LEAVE Servers1
+
+* Routing from node 1: p10=.20, p12=.80*.625=.50, p13=.80*.375=.30.
+         TRANSFER .20,,CycleDone
+         TRANSFER .625,AtNode3,AtNode2
+
+AtNode2  ASSIGN WaitStart,AC1
+         QUEUE Line2
+         ENTER Servers2
+         DEPART Line2
+         ASSIGN WaitTotal+,(AC1-P$WaitStart)
+
+* A single server is held throughout both Erlang phases.
+         TEST E ServiceLaw,1,NonExp
+         ADVANCE (Exponential(4,0,MeanService2))
+         TRANSFER ,Finish2
+NonExp   TEST E ServiceLaw,2,HyperExp
+         ADVANCE (Exponential(4,0,MeanService2/2)+Exponential(7,0,MeanService2/2))
+         TRANSFER ,Finish2
+HyperExp TEST L (Uniform(8,0,1)),PhaseProb,LongPhase
+         ADVANCE (Exponential(4,0,(MeanService2/2)/PhaseProb))
+         TRANSFER ,Finish2
+LongPhase ADVANCE (Exponential(4,0,(MeanService2/2)/(1-PhaseProb)))
+Finish2  LEAVE Servers2
+         TRANSFER ,AtNode4
+
+AtNode3  ASSIGN WaitStart,AC1
+         QUEUE Line3
+         ENTER Servers3
+         DEPART Line3
+         ASSIGN WaitTotal+,(AC1-P$WaitStart)
+         ADVANCE (Exponential(5,0,MeanService3))
+         LEAVE Servers3
+
+AtNode4  ASSIGN WaitStart,AC1
+         QUEUE Line4
+         ENTER Servers4
+         DEPART Line4
+         ASSIGN WaitTotal+,(AC1-P$WaitStart)
+         ADVANCE (Exponential(6,0,MeanService4))
+         LEAVE Servers4
+         TRANSFER ,AtNode1
+
+* A passage is counted only on 1 -> 0.
+CycleDone TABULATE CycleTime
+         TABULATE CycleWait
+         SAVEVALUE Completed+,1
+         DEPART NetworkJobs
+         TERMINATE
+
+* Two timers stop the warmup and the measurement period.
+         GENERATE ,,WarmupSec,1,127
+         TERMINATE 1
+         GENERATE ,,(WarmupSec+MeasureSec),1,127
+         SAVEVALUE Throughput,(X$Completed/MeasureSec)
+         TERMINATE 1
+
+         START 1,NP
+         RESET
+         INITIAL X$Completed,0
+         START 1
+
+
+
+
+              GPSS World Simulation Report - Untitled Model 3.23.1
+
+
+                   Tuesday, December 08, 2026 00:56:48  
+
+           START TIME           END TIME  BLOCKS  FACILITIES  STORAGES
+           100000.000        1100000.000    55        0          4
+
+
+              NAME                       VALUE  
+          ATNODE1                         5.000
+          ATNODE2                        14.000
+          ATNODE3                        31.000
+          ATNODE4                        38.000
+          COMPLETED                   10022.000
+          CYCLEDONE                      46.000
+          CYCLETIME                   10013.000
+          CYCLEWAIT                   10014.000
+          FINISH2                        29.000
+          HYPEREXP                       25.000
+          LINE1                       10018.000
+          LINE2                       10019.000
+          LINE3                       10021.000
+          LINE4                       10020.000
+          LONGPHASE                      28.000
+          MEANGAP                       111.111
+          MEANSERVICE1                   10.000
+          MEANSERVICE2                   12.000
+          MEANSERVICE3                   15.500
+          MEANSERVICE4                   25.000
+          MEASURESEC                1000000.000
+          NETWORKJOBS                 10015.000
+          NEWCYCLE                        3.000
+          NONEXP                         22.000
+          PHASEPROB                       0.887
+          SERVERS1                    10009.000
+          SERVERS2                    10010.000
+          SERVERS3                    10011.000
+          SERVERS4                    10012.000
+          SERVICELAW                      1.000
+          THROUGHPUT                  10023.000
+          WAITSTART                   10017.000
+          WAITTOTAL                   10016.000
+          WARMUPSEC                  100000.000
+
+
+ LABEL              LOC  BLOCK TYPE     ENTRY COUNT CURRENT COUNT RETRY
+                    1    GENERATE          8912             0       0
+                    2    QUEUE             8912             0       0
+NEWCYCLE            3    MARK              8912             0       0
+                    4    ASSIGN            8912             0       0
+ATNODE1             5    ASSIGN           44894             0       0
+                    6    QUEUE            44894             0       0
+                    7    ENTER            44894             0       0
+                    8    DEPART           44894             0       0
+                    9    ASSIGN           44894             0       0
+                   10    ADVANCE          44894             2       0
+                   11    LEAVE            44892             0       0
+                   12    TRANSFER         44892             0       0
+                   13    TRANSFER         35981             0       0
+ATNODE2            14    ASSIGN           22461             0       0
+                   15    QUEUE            22461             0       0
+                   16    ENTER            22461             0       0
+                   17    DEPART           22461             0       0
+                   18    ASSIGN           22461             0       0
+                   19    TEST             22461             0       0
+                   20    ADVANCE          22461             0       0
+                   21    TRANSFER         22461             0       0
+NONEXP             22    TEST                 0             0       0
+                   23    ADVANCE              0             0       0
+                   24    TRANSFER             0             0       0
+HYPEREXP           25    TEST                 0             0       0
+                   26    ADVANCE              0             0       0
+                   27    TRANSFER             0             0       0
+LONGPHASE          28    ADVANCE              0             0       0
+FINISH2            29    LEAVE            22461             0       0
+                   30    TRANSFER         22461             0       0
+ATNODE3            31    ASSIGN           13520             0       0
+                   32    QUEUE            13520             0       0
+                   33    ENTER            13520             0       0
+                   34    DEPART           13520             0       0
+                   35    ASSIGN           13520             0       0
+                   36    ADVANCE          13520             0       0
+                   37    LEAVE            13520             0       0
+ATNODE4            38    ASSIGN           35981             0       0
+                   39    QUEUE            35987             5       0
+                   40    ENTER            35982             0       0
+                   41    DEPART           35982             0       0
+                   42    ASSIGN           35982             0       0
+                   43    ADVANCE          35983             1       0
+                   44    LEAVE            35982             0       0
+                   45    TRANSFER         35982             0       0
+CYCLEDONE          46    TABULATE          8911             0       0
+                   47    TABULATE          8911             0       0
+                   48    SAVEVALUE         8911             0       0
+                   49    DEPART            8911             0       0
+                   50    TERMINATE         8911             0       0
+                   51    GENERATE             0             0       0
+                   52    TERMINATE            0             0       0
+                   53    GENERATE             1             0       0
+                   54    SAVEVALUE            1             0       0
+                   55    TERMINATE            1             0       0
+
+
+QUEUE              MAX CONT. ENTRY ENTRY(0) AVE.CONT. AVE.TIME   AVE.(-0) RETRY
+ NETWORKJOBS        51    8   8919      0    10.245   1148.626   1148.626   0
+ LINE1               5    0  44894  41228     0.023      0.509      6.229   0
+ LINE2               9    0  22461  16307     0.108      4.788     17.474   0
+ LINE4              50    5  35987   3615     8.283    230.162    255.864   0
+ LINE3               3    0  13520  13268     0.002      0.154      8.281   0
+
+
+STORAGE            CAP. REM. MIN. MAX.  ENTRIES AVL.  AVE.C. UTIL. RETRY DELAY
+ SERVERS1            2    0   0     2    44894   1    0.447  0.224    0    0
+ SERVERS2            1    1   0     1    22461   1    0.272  0.272    0    0
+ SERVERS3            2    2   0     2    13520   1    0.210  0.105    0    0
+ SERVERS4            1    0   0     1    35983   1    0.899  0.899    0    5
+
+
+TABLE              MEAN    STD.DEV.       RANGE           RETRY FREQUENCY CUM.%
+ CYCLETIME      1150.035 1871.207                           0
+                                       _  -      100.000          2177    24.43
+                                 100.000  -      200.000           723    32.54
+                                 200.000  -      300.000           610    39.39
+                                 300.000  -      400.000           517    45.19
+                                 400.000  -      500.000           458    50.33
+                                 500.000  -      600.000           415    54.99
+                                 600.000  -      700.000           356    58.98
+                                 700.000  -      800.000           319    62.56
+                                 800.000  -      900.000           247    65.33
+                                 900.000  -     1000.000           239    68.02
+                                1000.000  -     1100.000           201    70.27
+                                1100.000  -     1200.000           170    72.18
+                                1200.000  -     1300.000           154    73.91
+                                1300.000  -     1400.000           162    75.73
+                                1400.000  -     1500.000           138    77.28
+                                1500.000  -     1600.000           130    78.73
+                                1600.000  -     1700.000           115    80.02
+                                1700.000  -     1800.000           100    81.15
+                                1800.000  -     1900.000            89    82.15
+                                1900.000  -     2000.000            87    83.12
+                                2000.000  -  _                    1504   100.00
+ CYCLEWAIT       944.630 1734.885                           0
+                                       _  -      100.000          3083    34.60
+                                 100.000  -      200.000           754    43.06
+                                 200.000  -      300.000           601    49.80
+                                 300.000  -      400.000           502    55.44
+                                 400.000  -      500.000           387    59.78
+                                 500.000  -      600.000           352    63.73
+                                 600.000  -      700.000           303    67.13
+                                 700.000  -      800.000           232    69.73
+                                 800.000  -      900.000           221    72.21
+                                 900.000  -     1000.000           189    74.34
+                                1000.000  -     1100.000           150    76.02
+                                1100.000  -     1200.000           151    77.71
+                                1200.000  -     1300.000           128    79.15
+                                1300.000  -     1400.000           128    80.59
+                                1400.000  -     1500.000           109    81.81
+                                1500.000  -     1600.000           100    82.93
+                                1600.000  -     1700.000            96    84.01
+                                1700.000  -     1800.000            65    84.74
+                                1800.000  -     1900.000            60    85.41
+                                1900.000  -     2000.000            78    86.29
+                                2000.000  -  _                    1222   100.00
+
+
+SAVEVALUE               RETRY       VALUE
+ COMPLETED                0       8911.000                            
+ THROUGHPUT               0          0.009                            
+
+
+FEC XN   PRI         BDT      ASSEM  CURRENT  NEXT  PARAMETER    VALUE
+  9776    0     1100002.877   9776     10     11
+                                                    WAITSTART 1099995.802
+                                                    WAITTOTAL   409.839
+  9766    0     1100004.570   9766     43     44
+                                                    WAITSTART 1099900.227
+                                                    WAITTOTAL   814.995
+  9774    0     1100025.338   9774     10     11
+                                                    WAITSTART 1099987.389
+                                                    WAITTOTAL   405.777
+  9782    0     1100309.574   9782      0      1
+
+
+* Poisson arrivals. Jobs leave the network when they take 1 -> 0.
+* Model M2, variant A=29 / B=10. All times are in seconds.
+* ServiceLaw: 1 = exponential, 2 = Erlang-2, 3 = hyperexponential.
+ServiceLaw EQU 1
+WarmupSec  EQU 100000
+MeasureSec EQU 1000000
+* MeanGap = 1 / closed-network throughput for paired experiments.
+MeanGap EQU 105.263
+
+* Mean service times and the probability of the short hyperexponential branch.
+MeanService1 EQU 10
+MeanService2 EQU 12
+MeanService3 EQU 15.5
+MeanService4 EQU 25
+PhaseProb EQU 0.887298
+
+* Number of servers in each node.
+Servers1 STORAGE 2
+Servers2 STORAGE 1
+Servers3 STORAGE 2
+Servers4 STORAGE 1
+
+CycleTime TABLE M1,100,100,21
+CycleWait TABLE P$WaitTotal,100,100,21
+
+         GENERATE (Exponential(2,0,MeanGap))
+         QUEUE NetworkJobs
+* One unlimited FIFO queue per node. Accumulate all waits in a cycle.
+NewCycle MARK
+         ASSIGN WaitTotal,0
+AtNode1  ASSIGN WaitStart,AC1
+         QUEUE Line1
+         ENTER Servers1
+         DEPART Line1
+         ASSIGN WaitTotal+,(AC1-P$WaitStart)
+         ADVANCE (Exponential(3,0,MeanService1))
+         LEAVE Servers1
+
+* Routing from node 1: p10=.20, p12=.80*.625=.50, p13=.80*.375=.30.
+         TRANSFER .20,,CycleDone
+         TRANSFER .625,AtNode3,AtNode2
+
+AtNode2  ASSIGN WaitStart,AC1
+         QUEUE Line2
+         ENTER Servers2
+         DEPART Line2
+         ASSIGN WaitTotal+,(AC1-P$WaitStart)
+
+* A single server is held throughout both Erlang phases.
+         TEST E ServiceLaw,1,NonExp
+         ADVANCE (Exponential(4,0,MeanService2))
+         TRANSFER ,Finish2
+NonExp   TEST E ServiceLaw,2,HyperExp
+         ADVANCE (Exponential(4,0,MeanService2/2)+Exponential(7,0,MeanService2/2))
+         TRANSFER ,Finish2
+HyperExp TEST L (Uniform(8,0,1)),PhaseProb,LongPhase
+         ADVANCE (Exponential(4,0,(MeanService2/2)/PhaseProb))
+         TRANSFER ,Finish2
+LongPhase ADVANCE (Exponential(4,0,(MeanService2/2)/(1-PhaseProb)))
+Finish2  LEAVE Servers2
+         TRANSFER ,AtNode4
+
+AtNode3  ASSIGN WaitStart,AC1
+         QUEUE Line3
+         ENTER Servers3
+         DEPART Line3
+         ASSIGN WaitTotal+,(AC1-P$WaitStart)
+         ADVANCE (Exponential(5,0,MeanService3))
+         LEAVE Servers3
+
+AtNode4  ASSIGN WaitStart,AC1
+         QUEUE Line4
+         ENTER Servers4
+         DEPART Line4
+         ASSIGN WaitTotal+,(AC1-P$WaitStart)
+         ADVANCE (Exponential(6,0,MeanService4))
+         LEAVE Servers4
+         TRANSFER ,AtNode1
+
+* A passage is counted only on 1 -> 0.
+CycleDone TABULATE CycleTime
+         TABULATE CycleWait
+         SAVEVALUE Completed+,1
+         DEPART NetworkJobs
+         TERMINATE
+
+* Two timers stop the warmup and the measurement period.
+         GENERATE ,,WarmupSec,1,127
+         TERMINATE 1
+         GENERATE ,,(WarmupSec+MeasureSec),1,127
+         SAVEVALUE Throughput,(X$Completed/MeasureSec)
+         TERMINATE 1
+
+         START 1,NP
+         RESET
+         INITIAL X$Completed,0
+         START 1
+
+
+
+
+              GPSS World Simulation Report - Untitled Model 3.24.1
+
+
+                   Tuesday, December 08, 2026 00:57:09  
+
+           START TIME           END TIME  BLOCKS  FACILITIES  STORAGES
+           100000.000        1100000.000    55        0          4
+
+
+              NAME                       VALUE  
+          ATNODE1                         5.000
+          ATNODE2                        14.000
+          ATNODE3                        31.000
+          ATNODE4                        38.000
+          COMPLETED                   10022.000
+          CYCLEDONE                      46.000
+          CYCLETIME                   10013.000
+          CYCLEWAIT                   10014.000
+          FINISH2                        29.000
+          HYPEREXP                       25.000
+          LINE1                       10018.000
+          LINE2                       10019.000
+          LINE3                       10021.000
+          LINE4                       10020.000
+          LONGPHASE                      28.000
+          MEANGAP                       105.263
+          MEANSERVICE1                   10.000
+          MEANSERVICE2                   12.000
+          MEANSERVICE3                   15.500
+          MEANSERVICE4                   25.000
+          MEASURESEC                1000000.000
+          NETWORKJOBS                 10015.000
+          NEWCYCLE                        3.000
+          NONEXP                         22.000
+          PHASEPROB                       0.887
+          SERVERS1                    10009.000
+          SERVERS2                    10010.000
+          SERVERS3                    10011.000
+          SERVERS4                    10012.000
+          SERVICELAW                      1.000
+          THROUGHPUT                  10023.000
+          WAITSTART                   10017.000
+          WAITTOTAL                   10016.000
+          WARMUPSEC                  100000.000
+
+
+ LABEL              LOC  BLOCK TYPE     ENTRY COUNT CURRENT COUNT RETRY
+                    1    GENERATE          9421             0       0
+                    2    QUEUE             9421             0       0
+NEWCYCLE            3    MARK              9421             0       0
+                    4    ASSIGN            9421             0       0
+ATNODE1             5    ASSIGN           47399             0       0
+                    6    QUEUE            47399             0       0
+                    7    ENTER            47399             0       0
+                    8    DEPART           47399             0       0
+                    9    ASSIGN           47399             0       0
+                   10    ADVANCE          47399             0       0
+                   11    LEAVE            47399             0       0
+                   12    TRANSFER         47399             0       0
+                   13    TRANSFER         37973             0       0
+ATNODE2            14    ASSIGN           23743             0       0
+                   15    QUEUE            23743             0       0
+                   16    ENTER            23743             0       0
+                   17    DEPART           23743             0       0
+                   18    ASSIGN           23743             0       0
+                   19    TEST             23743             0       0
+                   20    ADVANCE          23743             0       0
+                   21    TRANSFER         23743             0       0
+NONEXP             22    TEST                 0             0       0
+                   23    ADVANCE              0             0       0
+                   24    TRANSFER             0             0       0
+HYPEREXP           25    TEST                 0             0       0
+                   26    ADVANCE              0             0       0
+                   27    TRANSFER             0             0       0
+LONGPHASE          28    ADVANCE              0             0       0
+FINISH2            29    LEAVE            23743             0       0
+                   30    TRANSFER         23743             0       0
+ATNODE3            31    ASSIGN           14230             0       0
+                   32    QUEUE            14230             0       0
+                   33    ENTER            14230             0       0
+                   34    DEPART           14230             0       0
+                   35    ASSIGN           14230             0       0
+                   36    ADVANCE          14230             0       0
+                   37    LEAVE            14230             0       0
+ATNODE4            38    ASSIGN           37973             0       0
+                   39    QUEUE            37979             1       0
+                   40    ENTER            37978             0       0
+                   41    DEPART           37978             0       0
+                   42    ASSIGN           37978             0       0
+                   43    ADVANCE          37979             1       0
+                   44    LEAVE            37978             0       0
+                   45    TRANSFER         37978             0       0
+CYCLEDONE          46    TABULATE          9426             0       0
+                   47    TABULATE          9426             0       0
+                   48    SAVEVALUE         9426             0       0
+                   49    DEPART            9426             0       0
+                   50    TERMINATE         9426             0       0
+                   51    GENERATE             0             0       0
+                   52    TERMINATE            0             0       0
+                   53    GENERATE             1             0       0
+                   54    SAVEVALUE            1             0       0
+                   55    TERMINATE            1             0       0
+
+
+QUEUE              MAX CONT. ENTRY ENTRY(0) AVE.CONT. AVE.TIME   AVE.(-0) RETRY
+ NETWORKJOBS        76    2   9428      0    18.821   1996.262   1996.262   0
+ LINE1               6    0  47399  42978     0.029      0.608      6.517   0
+ LINE2               8    0  23743  16879     0.120      5.052     17.475   0
+ LINE4              73    1  37979   1840    16.739    440.752    463.193   0
+ LINE3               3    0  14230  13933     0.003      0.179      8.575   0
+
+
+STORAGE            CAP. REM. MIN. MAX.  ENTRIES AVL.  AVE.C. UTIL. RETRY DELAY
+ SERVERS1            2    2   0     2    47399   1    0.473  0.237    0    0
+ SERVERS2            1    1   0     1    23743   1    0.287  0.287    0    0
+ SERVERS3            2    2   0     2    14230   1    0.221  0.110    0    0
+ SERVERS4            1    0   0     1    37979   1    0.950  0.950    0    1
+
+
+TABLE              MEAN    STD.DEV.       RANGE           RETRY FREQUENCY CUM.%
+ CYCLETIME      1996.954 3399.748                           0
+                                       _  -      100.000          2053    21.78
+                                 100.000  -      200.000           445    26.50
+                                 200.000  -      300.000           470    31.49
+                                 300.000  -      400.000           434    36.09
+                                 400.000  -      500.000           417    40.52
+                                 500.000  -      600.000           336    44.08
+                                 600.000  -      700.000           311    47.38
+                                 700.000  -      800.000           260    50.14
+                                 800.000  -      900.000           259    52.89
+                                 900.000  -     1000.000           251    55.55
+                                1000.000  -     1100.000           218    57.86
+                                1100.000  -     1200.000           211    60.10
+                                1200.000  -     1300.000           167    61.87
+                                1300.000  -     1400.000           191    63.90
+                                1400.000  -     1500.000           171    65.71
+                                1500.000  -     1600.000           142    67.22
+                                1600.000  -     1700.000           116    68.45
+                                1700.000  -     1800.000           153    70.07
+                                1800.000  -     1900.000            94    71.07
+                                1900.000  -     2000.000           106    72.19
+                                2000.000  -  _                    2621   100.00
+ CYCLEWAIT      1792.104 3264.415                           0
+                                       _  -      100.000          2545    27.00
+                                 100.000  -      200.000           560    32.94
+                                 200.000  -      300.000           481    38.04
+                                 300.000  -      400.000           457    42.89
+                                 400.000  -      500.000           348    46.58
+                                 500.000  -      600.000           362    50.42
+                                 600.000  -      700.000           257    53.15
+                                 700.000  -      800.000           242    55.72
+                                 800.000  -      900.000           244    58.31
+                                 900.000  -     1000.000           210    60.53
+                                1000.000  -     1100.000           188    62.53
+                                1100.000  -     1200.000           175    64.39
+                                1200.000  -     1300.000           177    66.26
+                                1300.000  -     1400.000           158    67.94
+                                1400.000  -     1500.000           134    69.36
+                                1500.000  -     1600.000           116    70.59
+                                1600.000  -     1700.000           138    72.06
+                                1700.000  -     1800.000           119    73.32
+                                1800.000  -     1900.000           108    74.46
+                                1900.000  -     2000.000            93    75.45
+                                2000.000  -  _                    2314   100.00
+
+
+SAVEVALUE               RETRY       VALUE
+ COMPLETED                0       9426.000                            
+ THROUGHPUT               0          0.009                            
+
+
+FEC XN   PRI         BDT      ASSEM  CURRENT  NEXT  PARAMETER    VALUE
+ 10338    0     1100027.277   10338     43     44
+                                                    WAITSTART 1099984.517
+                                                    WAITTOTAL     0.000
+ 10339    0     1100032.735   10339      0      1

@@ -1,0 +1,333 @@
+
+
+              GPSS World Simulation Report - Untitled Model 2.1.1
+
+
+                   Monday, December 07, 2026 23:09:10  
+
+           START TIME           END TIME  BLOCKS  FACILITIES  STORAGES
+           100000.000        1100000.000    53        0          4
+
+
+              NAME                       VALUE  
+          ATNODE1                         4.000
+          ATNODE2                        13.000
+          ATNODE3                        30.000
+          ATNODE4                        37.000
+          COMPLETED                   10021.000
+          CYCLEDONE                      45.000
+          CYCLETIME                   10013.000
+          CYCLEWAIT                   10014.000
+          FINISH2                        28.000
+          HYPEREXP                       24.000
+          LINE1                       10017.000
+          LINE2                       10018.000
+          LINE3                       10020.000
+          LINE4                       10019.000
+          LONGPHASE                      27.000
+          MEANSERVICE1                   10.000
+          MEANSERVICE2                   12.000
+          MEANSERVICE3                   15.500
+          MEANSERVICE4                   25.000
+          MEASURESEC                1000000.000
+          NEWCYCLE                        2.000
+          NONEXP                         21.000
+          PHASEPROB                       0.887
+          POPULATION                      1.000
+          SERVERS1                    10009.000
+          SERVERS2                    10010.000
+          SERVERS3                    10011.000
+          SERVERS4                    10012.000
+          SERVICELAW                      1.000
+          THROUGHPUT                  10022.000
+          WAITSTART                   10016.000
+          WAITTOTAL                   10015.000
+          WARMUPSEC                  100000.000
+
+
+ LABEL              LOC  BLOCK TYPE     ENTRY COUNT CURRENT COUNT RETRY
+                    1    GENERATE             0             0       0
+NEWCYCLE            2    MARK              4798             0       0
+                    3    ASSIGN            4798             0       0
+ATNODE1             4    ASSIGN           24371             0       0
+                    5    QUEUE            24371             0       0
+                    6    ENTER            24371             0       0
+                    7    DEPART           24371             0       0
+                    8    ASSIGN           24371             0       0
+                    9    ADVANCE          24372             0       0
+                   10    LEAVE            24372             0       0
+                   11    TRANSFER         24372             0       0
+                   12    TRANSFER         19574             0       0
+ATNODE2            13    ASSIGN           12294             0       0
+                   14    QUEUE            12294             0       0
+                   15    ENTER            12294             0       0
+                   16    DEPART           12294             0       0
+                   17    ASSIGN           12294             0       0
+                   18    TEST             12294             0       0
+                   19    ADVANCE          12294             0       0
+                   20    TRANSFER         12294             0       0
+NONEXP             21    TEST                 0             0       0
+                   22    ADVANCE              0             0       0
+                   23    TRANSFER             0             0       0
+HYPEREXP           24    TEST                 0             0       0
+                   25    ADVANCE              0             0       0
+                   26    TRANSFER             0             0       0
+LONGPHASE          27    ADVANCE              0             0       0
+FINISH2            28    LEAVE            12294             0       0
+                   29    TRANSFER         12294             0       0
+ATNODE3            30    ASSIGN            7280             0       0
+                   31    QUEUE             7280             0       0
+                   32    ENTER             7280             0       0
+                   33    DEPART            7280             0       0
+                   34    ASSIGN            7280             0       0
+                   35    ADVANCE           7280             0       0
+                   36    LEAVE             7280             0       0
+ATNODE4            37    ASSIGN           19574             0       0
+                   38    QUEUE            19574             0       0
+                   39    ENTER            19574             0       0
+                   40    DEPART           19574             0       0
+                   41    ASSIGN           19574             0       0
+                   42    ADVANCE          19574             1       0
+                   43    LEAVE            19573             0       0
+                   44    TRANSFER         19573             0       0
+CYCLEDONE          45    TABULATE          4798             0       0
+                   46    TABULATE          4798             0       0
+                   47    SAVEVALUE         4798             0       0
+                   48    TRANSFER          4798             0       0
+                   49    GENERATE             0             0       0
+                   50    TERMINATE            0             0       0
+                   51    GENERATE             1             0       0
+                   52    SAVEVALUE            1             0       0
+                   53    TERMINATE            1             0       0
+
+
+QUEUE              MAX CONT. ENTRY ENTRY(0) AVE.CONT. AVE.TIME   AVE.(-0) RETRY
+ LINE1               1    0  24371  24371     0.000      0.000      0.000   0
+ LINE2               1    0  12294  12294     0.000      0.000      0.000   0
+ LINE4               1    0  19574  19574     0.000      0.000      0.000   0
+ LINE3               1    0   7280   7280     0.000      0.000      0.000   0
+
+
+STORAGE            CAP. REM. MIN. MAX.  ENTRIES AVL.  AVE.C. UTIL. RETRY DELAY
+ SERVERS1            2    2   0     1    24372   1    0.245  0.122    0    0
+ SERVERS2            1    1   0     1    12294   1    0.150  0.150    0    0
+ SERVERS3            2    2   0     1     7280   1    0.113  0.056    0    0
+ SERVERS4            1    0   0     1    19574   1    0.493  0.493    0    0
+
+
+TABLE              MEAN    STD.DEV.       RANGE           RETRY FREQUENCY CUM.%
+ CYCLETIME       208.423  234.489                           0
+                                       _  -      100.000          2061    42.96
+                                 100.000  -      200.000           938    62.51
+                                 200.000  -      300.000           615    75.32
+                                 300.000  -      400.000           408    83.83
+                                 400.000  -      500.000           280    89.66
+                                 500.000  -      600.000           156    92.91
+                                 600.000  -      700.000           108    95.16
+                                 700.000  -      800.000            77    96.77
+                                 800.000  -      900.000            52    97.85
+                                 900.000  -     1000.000            34    98.56
+                                1000.000  -     1100.000            26    99.10
+                                1100.000  -     1200.000            19    99.50
+                                1200.000  -     1300.000             7    99.65
+                                1300.000  -     1400.000            10    99.85
+                                1400.000  -     1500.000             1    99.87
+                                1500.000  -     1600.000             4    99.96
+                                1600.000  -     1700.000             0    99.96
+                                1700.000  -     1800.000             1    99.98
+                                1800.000  -     1900.000             1   100.00
+ CYCLEWAIT         0.000    0.000                           0
+                                       _  -      100.000          4798   100.00
+
+
+SAVEVALUE               RETRY       VALUE
+ COMPLETED                0       4798.000                            
+ THROUGHPUT               0          0.005                            
+
+
+FEC XN   PRI         BDT      ASSEM  CURRENT  NEXT  PARAMETER    VALUE
+     1    0     1100005.236      1     42     43
+                                                    WAITSTART 1099991.128
+                                                    WAITTOTAL     0.000
+
+
+
+
+
+
+              GPSS World Simulation Report - Untitled Model 3.1.1
+
+
+                   Monday, December 07, 2026 23:09:58  
+
+           START TIME           END TIME  BLOCKS  FACILITIES  STORAGES
+           100000.000        1100000.000    55        0          4
+
+
+              NAME                       VALUE  
+          ATNODE1                         5.000
+          ATNODE2                        14.000
+          ATNODE3                        31.000
+          ATNODE4                        38.000
+          COMPLETED                   10022.000
+          CYCLEDONE                      46.000
+          CYCLETIME                   10013.000
+          CYCLEWAIT                   10014.000
+          FINISH2                        29.000
+          HYPEREXP                       25.000
+          LINE1                       10018.000
+          LINE2                       10019.000
+          LINE3                       10021.000
+          LINE4                       10020.000
+          LONGPHASE                      28.000
+          MEANGAP                       203.250
+          MEANSERVICE1                   10.000
+          MEANSERVICE2                   12.000
+          MEANSERVICE3                   15.500
+          MEANSERVICE4                   25.000
+          MEASURESEC                1000000.000
+          NETWORKJOBS                 10015.000
+          NEWCYCLE                        3.000
+          NONEXP                         22.000
+          PHASEPROB                       0.887
+          SERVERS1                    10009.000
+          SERVERS2                    10010.000
+          SERVERS3                    10011.000
+          SERVERS4                    10012.000
+          SERVICELAW                      1.000
+          THROUGHPUT                  10023.000
+          WAITSTART                   10017.000
+          WAITTOTAL                   10016.000
+          WARMUPSEC                  100000.000
+
+
+ LABEL              LOC  BLOCK TYPE     ENTRY COUNT CURRENT COUNT RETRY
+                    1    GENERATE          4809             0       0
+                    2    QUEUE             4809             0       0
+NEWCYCLE            3    MARK              4809             0       0
+                    4    ASSIGN            4809             0       0
+ATNODE1             5    ASSIGN           24428             0       0
+                    6    QUEUE            24428             0       0
+                    7    ENTER            24428             0       0
+                    8    DEPART           24428             0       0
+                    9    ASSIGN           24428             0       0
+                   10    ADVANCE          24428             0       0
+                   11    LEAVE            24428             0       0
+                   12    TRANSFER         24428             0       0
+                   13    TRANSFER         19621             0       0
+ATNODE2            14    ASSIGN           12331             0       0
+                   15    QUEUE            12331             0       0
+                   16    ENTER            12331             0       0
+                   17    DEPART           12331             0       0
+                   18    ASSIGN           12331             0       0
+                   19    TEST             12331             0       0
+                   20    ADVANCE          12331             0       0
+                   21    TRANSFER         12331             0       0
+NONEXP             22    TEST                 0             0       0
+                   23    ADVANCE              0             0       0
+                   24    TRANSFER             0             0       0
+HYPEREXP           25    TEST                 0             0       0
+                   26    ADVANCE              0             0       0
+                   27    TRANSFER             0             0       0
+LONGPHASE          28    ADVANCE              0             0       0
+FINISH2            29    LEAVE            12331             0       0
+                   30    TRANSFER         12331             0       0
+ATNODE3            31    ASSIGN            7290             0       0
+                   32    QUEUE             7290             0       0
+                   33    ENTER             7290             0       0
+                   34    DEPART            7290             0       0
+                   35    ASSIGN            7290             0       0
+                   36    ADVANCE           7290             0       0
+                   37    LEAVE             7290             0       0
+ATNODE4            38    ASSIGN           19621             0       0
+                   39    QUEUE            19621             1       0
+                   40    ENTER            19620             0       0
+                   41    DEPART           19620             0       0
+                   42    ASSIGN           19620             0       0
+                   43    ADVANCE          19620             1       0
+                   44    LEAVE            19619             0       0
+                   45    TRANSFER         19619             0       0
+CYCLEDONE          46    TABULATE          4807             0       0
+                   47    TABULATE          4807             0       0
+                   48    SAVEVALUE         4807             0       0
+                   49    DEPART            4807             0       0
+                   50    TERMINATE         4807             0       0
+                   51    GENERATE             0             0       0
+                   52    TERMINATE            0             0       0
+                   53    GENERATE             1             0       0
+                   54    SAVEVALUE            1             0       0
+                   55    TERMINATE            1             0       0
+
+
+QUEUE              MAX CONT. ENTRY ENTRY(0) AVE.CONT. AVE.TIME   AVE.(-0) RETRY
+ NETWORKJOBS        10    2   4809      0     1.502    312.430    312.430   0
+ LINE1               3    0  24428  23751     0.004      0.169      6.089   0
+ LINE2               5    0  12331  10447     0.028      2.307     15.097   0
+ LINE4               9    1  19621   9798     0.467     23.820     47.580   0
+ LINE3               2    0   7290   7259     0.000      0.030      6.944   0
+
+
+STORAGE            CAP. REM. MIN. MAX.  ENTRIES AVL.  AVE.C. UTIL. RETRY DELAY
+ SERVERS1            2    2   0     2    24428   1    0.245  0.123    0    0
+ SERVERS2            1    1   0     1    12331   1    0.150  0.150    0    0
+ SERVERS3            2    2   0     2     7290   1    0.113  0.056    0    0
+ SERVERS4            1    0   0     1    19620   1    0.495  0.495    0    1
+
+
+TABLE              MEAN    STD.DEV.       RANGE           RETRY FREQUENCY CUM.%
+ CYCLETIME       312.532  365.973                           0
+                                       _  -      100.000          1643    34.18
+                                 100.000  -      200.000           816    51.15
+                                 200.000  -      300.000           622    64.09
+                                 300.000  -      400.000           408    72.58
+                                 400.000  -      500.000           302    78.86
+                                 500.000  -      600.000           222    83.48
+                                 600.000  -      700.000           184    87.31
+                                 700.000  -      800.000           142    90.26
+                                 800.000  -      900.000            96    92.26
+                                 900.000  -     1000.000           100    94.34
+                                1000.000  -     1100.000            55    95.49
+                                1100.000  -     1200.000            50    96.53
+                                1200.000  -     1300.000            43    97.42
+                                1300.000  -     1400.000            28    98.00
+                                1400.000  -     1500.000            24    98.50
+                                1500.000  -     1600.000            17    98.86
+                                1600.000  -     1700.000            11    99.08
+                                1700.000  -     1800.000             9    99.27
+                                1800.000  -     1900.000             5    99.38
+                                1900.000  -     2000.000            10    99.58
+                                2000.000  -  _                      20   100.00
+ CYCLEWAIT       104.044  183.872                           0
+                                       _  -      100.000          3395    70.63
+                                 100.000  -      200.000           575    82.59
+                                 200.000  -      300.000           315    89.14
+                                 300.000  -      400.000           177    92.82
+                                 400.000  -      500.000           124    95.40
+                                 500.000  -      600.000            79    97.05
+                                 600.000  -      700.000            47    98.02
+                                 700.000  -      800.000            39    98.84
+                                 800.000  -      900.000            19    99.23
+                                 900.000  -     1000.000            11    99.46
+                                1000.000  -     1100.000             4    99.54
+                                1100.000  -     1200.000             9    99.73
+                                1200.000  -     1300.000             4    99.81
+                                1300.000  -     1400.000             4    99.90
+                                1400.000  -     1500.000             1    99.92
+                                1500.000  -     1600.000             3    99.98
+                                1600.000  -     1700.000             0    99.98
+                                1700.000  -     1800.000             0    99.98
+                                1800.000  -     1900.000             0    99.98
+                                1900.000  -     2000.000             0    99.98
+                                2000.000  -  _                       1   100.00
+
+
+SAVEVALUE               RETRY       VALUE
+ COMPLETED                0       4807.000                            
+ THROUGHPUT               0          0.005                            
+
+
+FEC XN   PRI         BDT      ASSEM  CURRENT  NEXT  PARAMETER    VALUE
+  5292    0     1100013.593   5292     43     44
+                                                    WAITSTART 1099967.801
+                                                    WAITTOTAL     0.000
+  5294    0     1100174.866   5294      0      1

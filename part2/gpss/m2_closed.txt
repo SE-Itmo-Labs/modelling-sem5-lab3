@@ -1,0 +1,94 @@
+* Fixed job population. After 1 -> 0 a new cycle starts at node 1.
+* Model M2, variant A=29 / B=10. All times are in seconds.
+* ServiceLaw: 1 = exponential, 2 = Erlang-2, 3 = hyperexponential.
+ServiceLaw EQU 1
+WarmupSec  EQU 100000
+MeasureSec EQU 1000000
+Population EQU 1
+
+* Mean service times and the probability of the short hyperexponential branch.
+MeanService1 EQU 10
+MeanService2 EQU 12
+MeanService3 EQU 15.5
+MeanService4 EQU 25
+PhaseProb EQU 0.887298
+
+* Number of servers in each node.
+Servers1 STORAGE 2
+Servers2 STORAGE 1
+Servers3 STORAGE 2
+Servers4 STORAGE 1
+
+CycleTime TABLE M1,100,100,21
+CycleWait TABLE P$WaitTotal,100,100,21
+
+         GENERATE ,,0,Population
+* One unlimited FIFO queue per node. Accumulate all waits in a cycle.
+NewCycle MARK
+         ASSIGN WaitTotal,0
+AtNode1  ASSIGN WaitStart,AC1
+         QUEUE Line1
+         ENTER Servers1
+         DEPART Line1
+         ASSIGN WaitTotal+,(AC1-P$WaitStart)
+         ADVANCE (Exponential(3,0,MeanService1))
+         LEAVE Servers1
+
+* Routing from node 1: p10=.20, p12=.80*.625=.50, p13=.80*.375=.30.
+         TRANSFER .20,,CycleDone
+         TRANSFER .625,AtNode3,AtNode2
+
+AtNode2  ASSIGN WaitStart,AC1
+         QUEUE Line2
+         ENTER Servers2
+         DEPART Line2
+         ASSIGN WaitTotal+,(AC1-P$WaitStart)
+
+* A single server is held throughout both Erlang phases.
+         TEST E ServiceLaw,1,NonExp
+         ADVANCE (Exponential(4,0,MeanService2))
+         TRANSFER ,Finish2
+NonExp   TEST E ServiceLaw,2,HyperExp
+         ADVANCE (Exponential(4,0,MeanService2/2)+Exponential(7,0,MeanService2/2))
+         TRANSFER ,Finish2
+HyperExp TEST L (Uniform(8,0,1)),PhaseProb,LongPhase
+         ADVANCE (Exponential(4,0,(MeanService2/2)/PhaseProb))
+         TRANSFER ,Finish2
+LongPhase ADVANCE (Exponential(4,0,(MeanService2/2)/(1-PhaseProb)))
+Finish2  LEAVE Servers2
+         TRANSFER ,AtNode4
+
+AtNode3  ASSIGN WaitStart,AC1
+         QUEUE Line3
+         ENTER Servers3
+         DEPART Line3
+         ASSIGN WaitTotal+,(AC1-P$WaitStart)
+         ADVANCE (Exponential(5,0,MeanService3))
+         LEAVE Servers3
+
+AtNode4  ASSIGN WaitStart,AC1
+         QUEUE Line4
+         ENTER Servers4
+         DEPART Line4
+         ASSIGN WaitTotal+,(AC1-P$WaitStart)
+         ADVANCE (Exponential(6,0,MeanService4))
+         LEAVE Servers4
+         TRANSFER ,AtNode1
+
+* A passage is counted only on 1 -> 0.
+CycleDone TABULATE CycleTime
+         TABULATE CycleWait
+         SAVEVALUE Completed+,1
+         TRANSFER ,NewCycle
+
+* Two timers stop the warmup and the measurement period.
+         GENERATE ,,WarmupSec,1,127
+         TERMINATE 1
+         GENERATE ,,(WarmupSec+MeasureSec),1,127
+         SAVEVALUE Throughput,(X$Completed/MeasureSec)
+         TERMINATE 1
+
+         START 1,NP
+         RESET
+         INITIAL X$Completed,0
+         START 1

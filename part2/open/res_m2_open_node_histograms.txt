@@ -1,0 +1,941 @@
+* Poisson arrivals. Jobs leave the network when they take 1 -> 0.
+* Model M2, variant A=29 / B=10. All times are in seconds.
+* ServiceLaw: 1 = exponential, 2 = Erlang-2, 3 = hyperexponential.
+ServiceLaw EQU 2
+WarmupSec  EQU 100000
+MeasureSec EQU 1000000
+* MeanGap = 1 / closed-network throughput for paired experiments.
+MeanGap EQU 203.25
+
+* Mean service times and the probability of the short hyperexponential branch.
+MeanService1 EQU 10
+MeanService2 EQU 12
+MeanService3 EQU 15.5
+MeanService4 EQU 25
+PhaseProb EQU 0.887298
+
+* Number of servers in each node.
+Servers1 STORAGE 2
+Servers2 STORAGE 1
+Servers3 STORAGE 2
+Servers4 STORAGE 1
+
+CycleTime TABLE M1,100,100,21
+CycleWait TABLE P$WaitTotal,100,100,21
+
+* Per-visit waiting and residence distributions. The first wait bin is zero.
+NodeWait1 QTABLE Line1,0,10,102
+NodeStay1 TABLE P$NodeResidence,10,10,101
+NodeWait2 QTABLE Line2,0,10,102
+NodeStay2 TABLE P$NodeResidence,10,10,101
+NodeWait3 QTABLE Line3,0,10,102
+NodeStay3 TABLE P$NodeResidence,10,10,101
+NodeWait4 QTABLE Line4,0,10,102
+NodeStay4 TABLE P$NodeResidence,10,10,101
+
+         GENERATE (Exponential(2,0,MeanGap))
+         QUEUE NetworkJobs
+* One unlimited FIFO queue per node. Accumulate all waits in a cycle.
+NewCycle MARK
+         ASSIGN WaitTotal,0
+AtNode1  ASSIGN WaitStart,AC1
+         QUEUE Line1
+         ENTER Servers1
+         DEPART Line1
+         ASSIGN WaitTotal+,(AC1-P$WaitStart)
+         ADVANCE (Exponential(3,0,MeanService1))
+         ASSIGN NodeResidence,(AC1-P$WaitStart)
+         TABULATE NodeStay1
+         LEAVE Servers1
+
+* Routing from node 1: p10=.20, p12=.80*.625=.50, p13=.80*.375=.30.
+         TRANSFER .20,,CycleDone
+         TRANSFER .625,AtNode3,AtNode2
+
+AtNode2  ASSIGN WaitStart,AC1
+         QUEUE Line2
+         ENTER Servers2
+         DEPART Line2
+         ASSIGN WaitTotal+,(AC1-P$WaitStart)
+
+* A single server is held throughout both Erlang phases.
+         TEST E ServiceLaw,1,NonExp
+         ADVANCE (Exponential(4,0,MeanService2))
+         TRANSFER ,Finish2
+NonExp   TEST E ServiceLaw,2,HyperExp
+         ADVANCE (Exponential(4,0,MeanService2/2)+Exponential(7,0,MeanService2/2))
+         TRANSFER ,Finish2
+HyperExp TEST L (Uniform(8,0,1)),PhaseProb,LongPhase
+         ADVANCE (Exponential(4,0,(MeanService2/2)/PhaseProb))
+         TRANSFER ,Finish2
+LongPhase ADVANCE (Exponential(4,0,(MeanService2/2)/(1-PhaseProb)))
+Finish2  ASSIGN NodeResidence,(AC1-P$WaitStart)
+         TABULATE NodeStay2
+         LEAVE Servers2
+         TRANSFER ,AtNode4
+
+AtNode3  ASSIGN WaitStart,AC1
+         QUEUE Line3
+         ENTER Servers3
+         DEPART Line3
+         ASSIGN WaitTotal+,(AC1-P$WaitStart)
+         ADVANCE (Exponential(5,0,MeanService3))
+         ASSIGN NodeResidence,(AC1-P$WaitStart)
+         TABULATE NodeStay3
+         LEAVE Servers3
+
+AtNode4  ASSIGN WaitStart,AC1
+         QUEUE Line4
+         ENTER Servers4
+         DEPART Line4
+         ASSIGN WaitTotal+,(AC1-P$WaitStart)
+         ADVANCE (Exponential(6,0,MeanService4))
+         ASSIGN NodeResidence,(AC1-P$WaitStart)
+         TABULATE NodeStay4
+         LEAVE Servers4
+         TRANSFER ,AtNode1
+
+* A passage is counted only on 1 -> 0.
+CycleDone TABULATE CycleTime
+         TABULATE CycleWait
+         SAVEVALUE Completed+,1
+         DEPART NetworkJobs
+         TERMINATE
+
+* Two timers stop the warmup and the measurement period.
+         GENERATE ,,WarmupSec,1,127
+         TERMINATE 1
+         GENERATE ,,(WarmupSec+MeasureSec),1,127
+         SAVEVALUE Throughput,(X$Completed/MeasureSec)
+         TERMINATE 1
+
+         START 1,NP
+         RESET
+         INITIAL X$Completed,0
+         START 1
+
+
+
+
+              GPSS World Simulation Report - Untitled Model 3.26.1
+
+
+                   Tuesday, December 08, 2026 01:46:26  
+
+           START TIME           END TIME  BLOCKS  FACILITIES  STORAGES
+           100000.000        1100000.000    63        0          4
+
+
+              NAME                       VALUE  
+          ATNODE1                         5.000
+          ATNODE2                        16.000
+          ATNODE3                        35.000
+          ATNODE4                        44.000
+          COMPLETED                   10031.000
+          CYCLEDONE                      54.000
+          CYCLETIME                   10013.000
+          CYCLEWAIT                   10014.000
+          FINISH2                        31.000
+          HYPEREXP                       27.000
+          LINE1                       10016.000
+          LINE2                       10019.000
+          LINE3                       10022.000
+          LINE4                       10025.000
+          LONGPHASE                      30.000
+          MEANGAP                       203.250
+          MEANSERVICE1                   10.000
+          MEANSERVICE2                   12.000
+          MEANSERVICE3                   15.500
+          MEANSERVICE4                   25.000
+          MEASURESEC                1000000.000
+          NETWORKJOBS                 10027.000
+          NEWCYCLE                        3.000
+          NODERESIDENCE               10030.000
+          NODESTAY1                   10017.000
+          NODESTAY2                   10020.000
+          NODESTAY3                   10023.000
+          NODESTAY4                   10026.000
+          NODEWAIT1                   10015.000
+          NODEWAIT2                   10018.000
+          NODEWAIT3                   10021.000
+          NODEWAIT4                   10024.000
+          NONEXP                         24.000
+          PHASEPROB                       0.887
+          SERVERS1                    10009.000
+          SERVERS2                    10010.000
+          SERVERS3                    10011.000
+          SERVERS4                    10012.000
+          SERVICELAW                      2.000
+          THROUGHPUT                  10032.000
+          WAITSTART                   10029.000
+          WAITTOTAL                   10028.000
+          WARMUPSEC                  100000.000
+
+
+ LABEL              LOC  BLOCK TYPE     ENTRY COUNT CURRENT COUNT RETRY
+                    1    GENERATE          4809             0       0
+                    2    QUEUE             4809             0       0
+NEWCYCLE            3    MARK              4809             0       0
+                    4    ASSIGN            4809             0       0
+ATNODE1             5    ASSIGN           24428             0       0
+                    6    QUEUE            24428             0       0
+                    7    ENTER            24428             0       0
+                    8    DEPART           24428             0       0
+                    9    ASSIGN           24428             0       0
+                   10    ADVANCE          24429             0       0
+                   11    ASSIGN           24429             0       0
+                   12    TABULATE         24429             0       0
+                   13    LEAVE            24429             0       0
+                   14    TRANSFER         24429             0       0
+                   15    TRANSFER         19621             0       0
+ATNODE2            16    ASSIGN           12331             0       0
+                   17    QUEUE            12331             0       0
+                   18    ENTER            12331             0       0
+                   19    DEPART           12331             0       0
+                   20    ASSIGN           12331             0       0
+                   21    TEST             12331             0       0
+                   22    ADVANCE              0             0       0
+                   23    TRANSFER             0             0       0
+NONEXP             24    TEST             12331             0       0
+                   25    ADVANCE          12331             0       0
+                   26    TRANSFER         12331             0       0
+HYPEREXP           27    TEST                 0             0       0
+                   28    ADVANCE              0             0       0
+                   29    TRANSFER             0             0       0
+LONGPHASE          30    ADVANCE              0             0       0
+FINISH2            31    ASSIGN           12331             0       0
+                   32    TABULATE         12331             0       0
+                   33    LEAVE            12331             0       0
+                   34    TRANSFER         12331             0       0
+ATNODE3            35    ASSIGN            7290             0       0
+                   36    QUEUE             7290             0       0
+                   37    ENTER             7290             0       0
+                   38    DEPART            7290             0       0
+                   39    ASSIGN            7290             0       0
+                   40    ADVANCE           7290             0       0
+                   41    ASSIGN            7290             0       0
+                   42    TABULATE          7290             0       0
+                   43    LEAVE             7290             0       0
+ATNODE4            44    ASSIGN           19621             0       0
+                   45    QUEUE            19621             1       0
+                   46    ENTER            19620             0       0
+                   47    DEPART           19620             0       0
+                   48    ASSIGN           19620             0       0
+                   49    ADVANCE          19620             1       0
+                   50    ASSIGN           19619             0       0
+                   51    TABULATE         19619             0       0
+                   52    LEAVE            19619             0       0
+                   53    TRANSFER         19619             0       0
+CYCLEDONE          54    TABULATE          4808             0       0
+                   55    TABULATE          4808             0       0
+                   56    SAVEVALUE         4808             0       0
+                   57    DEPART            4808             0       0
+                   58    TERMINATE         4808             0       0
+                   59    GENERATE             0             0       0
+                   60    TERMINATE            0             0       0
+                   61    GENERATE             1             0       0
+                   62    SAVEVALUE            1             0       0
+                   63    TERMINATE            1             0       0
+
+
+QUEUE              MAX CONT. ENTRY ENTRY(0) AVE.CONT. AVE.TIME   AVE.(-0) RETRY
+ LINE1               4    0  24428  23737     0.004      0.168      5.925   0
+ LINE2               5    0  12331  10408     0.021      1.710     10.963   0
+ LINE3               1    0   7290   7258     0.000      0.026      5.970   0
+ LINE4               9    1  19621   9848     0.463     23.615     47.411   0
+ NETWORKJOBS        10    2   4810      0     1.490    309.849    309.849   0
+
+
+STORAGE            CAP. REM. MIN. MAX.  ENTRIES AVL.  AVE.C. UTIL. RETRY DELAY
+ SERVERS1            2    2   0     2    24429   1    0.245  0.123    0    0
+ SERVERS2            1    1   0     1    12331   1    0.149  0.149    0    0
+ SERVERS3            2    2   0     2     7290   1    0.113  0.056    0    0
+ SERVERS4            1    0   0     1    19620   1    0.495  0.495    0    1
+
+
+TABLE              MEAN    STD.DEV.       RANGE           RETRY FREQUENCY CUM.%
+ CYCLETIME       309.959  364.401                           0
+                                       _  -      100.000          1633    33.96
+                                 100.000  -      200.000           839    51.41
+                                 200.000  -      300.000           602    63.94
+                                 300.000  -      400.000           431    72.90
+                                 400.000  -      500.000           304    79.22
+                                 500.000  -      600.000           234    84.09
+                                 600.000  -      700.000           193    88.10
+                                 700.000  -      800.000           132    90.85
+                                 800.000  -      900.000           104    93.01
+                                 900.000  -     1000.000            71    94.49
+                                1000.000  -     1100.000            58    95.69
+                                1100.000  -     1200.000            37    96.46
+                                1200.000  -     1300.000            38    97.25
+                                1300.000  -     1400.000            32    97.92
+                                1400.000  -     1500.000            25    98.44
+                                1500.000  -     1600.000            18    98.81
+                                1600.000  -     1700.000            13    99.08
+                                1700.000  -     1800.000             7    99.23
+                                1800.000  -     1900.000            11    99.46
+                                1900.000  -     2000.000             7    99.60
+                                2000.000  -  _                      19   100.00
+ CYCLEWAIT       101.641  181.341                           0
+                                       _  -      100.000          3407    70.86
+                                 100.000  -      200.000           589    83.11
+                                 200.000  -      300.000           314    89.64
+                                 300.000  -      400.000           176    93.30
+                                 400.000  -      500.000           104    95.47
+                                 500.000  -      600.000            82    97.17
+                                 600.000  -      700.000            51    98.23
+                                 700.000  -      800.000            31    98.88
+                                 800.000  -      900.000            19    99.27
+                                 900.000  -     1000.000             9    99.46
+                                1000.000  -     1100.000             8    99.63
+                                1100.000  -     1200.000             2    99.67
+                                1200.000  -     1300.000             9    99.85
+                                1300.000  -     1400.000             2    99.90
+                                1400.000  -     1500.000             2    99.94
+                                1500.000  -     1600.000             1    99.96
+                                1600.000  -     1700.000             0    99.96
+                                1700.000  -     1800.000             0    99.96
+                                1800.000  -     1900.000             1    99.98
+                                1900.000  -     2000.000             0    99.98
+                                2000.000  -  _                       1   100.00
+ NODEWAIT1         0.168    1.380                           0
+                                       _  -        0.000         23737    97.17
+                                   0.000  -       10.000           561    99.47
+                                  10.000  -       20.000           105    99.90
+                                  20.000  -       30.000            23    99.99
+                                  30.000  -       40.000             2   100.00
+ NODESTAY1        10.198   10.072                           0
+                                       _  -       10.000         15219    62.30
+                                  10.000  -       20.000          5775    85.94
+                                  20.000  -       30.000          2181    94.87
+                                  30.000  -       40.000           791    98.10
+                                  40.000  -       50.000           300    99.33
+                                  50.000  -       60.000           103    99.75
+                                  60.000  -       70.000            39    99.91
+                                  70.000  -       80.000            14    99.97
+                                  80.000  -       90.000             3    99.98
+                                  90.000  -      100.000             3   100.00
+                                 100.000  -      110.000             1   100.00
+ NODEWAIT2         1.710    5.603                           0
+                                       _  -        0.000         10408    84.41
+                                   0.000  -       10.000          1111    93.41
+                                  10.000  -       20.000           521    97.64
+                                  20.000  -       30.000           178    99.08
+                                  30.000  -       40.000            74    99.68
+                                  40.000  -       50.000            29    99.92
+                                  50.000  -       60.000             7    99.98
+                                  60.000  -       70.000             3   100.00
+ NODESTAY2        13.818   10.254                           0
+                                       _  -       10.000          5372    43.56
+                                  10.000  -       20.000          4304    78.47
+                                  20.000  -       30.000          1745    92.62
+                                  30.000  -       40.000           589    97.40
+                                  40.000  -       50.000           209    99.09
+                                  50.000  -       60.000            76    99.71
+                                  60.000  -       70.000            24    99.90
+                                  70.000  -       80.000            10    99.98
+                                  80.000  -       90.000             2   100.00
+ NODEWAIT3         0.026    0.547                           0
+                                       _  -        0.000          7258    99.56
+                                   0.000  -       10.000            23    99.88
+                                  10.000  -       20.000             9   100.00
+ NODESTAY3        15.497   15.881                           0
+                                       _  -       10.000          3533    48.46
+                                  10.000  -       20.000          1781    72.89
+                                  20.000  -       30.000           933    85.69
+                                  30.000  -       40.000           465    92.07
+                                  40.000  -       50.000           265    95.71
+                                  50.000  -       60.000           132    97.52
+                                  60.000  -       70.000            83    98.66
+                                  70.000  -       80.000            49    99.33
+                                  80.000  -       90.000            24    99.66
+                                  90.000  -      100.000            11    99.81
+                                 100.000  -      110.000             5    99.88
+                                 110.000  -      120.000             5    99.95
+                                 120.000  -      130.000             3    99.99
+                                 130.000  -      140.000             0    99.99
+                                 140.000  -      150.000             0    99.99
+                                 150.000  -      160.000             1   100.00
+ NODEWAIT4        23.615   39.732                           0
+                                       _  -        0.000          9848    50.19
+                                   0.000  -       10.000          1807    59.40
+                                  10.000  -       20.000          1442    66.75
+                                  20.000  -       30.000          1188    72.81
+                                  30.000  -       40.000          1023    78.02
+                                  40.000  -       50.000           851    82.36
+                                  50.000  -       60.000           652    85.68
+                                  60.000  -       70.000           536    88.41
+                                  70.000  -       80.000           453    90.72
+                                  80.000  -       90.000           357    92.54
+                                  90.000  -      100.000           265    93.89
+                                 100.000  -      110.000           243    95.13
+                                 110.000  -      120.000           202    96.16
+                                 120.000  -      130.000           147    96.91
+                                 130.000  -      140.000           111    97.48
+                                 140.000  -      150.000           102    98.00
+                                 150.000  -      160.000            85    98.43
+                                 160.000  -      170.000            71    98.79
+                                 170.000  -      180.000            62    99.11
+                                 180.000  -      190.000            38    99.30
+                                 190.000  -      200.000            32    99.46
+                                 200.000  -      210.000            30    99.62
+                                 210.000  -      220.000            13    99.68
+                                 220.000  -      230.000            13    99.75
+                                 230.000  -      240.000            11    99.81
+                                 240.000  -      250.000             7    99.84
+                                 250.000  -      260.000             9    99.89
+                                 260.000  -      270.000             5    99.91
+                                 270.000  -      280.000             5    99.94
+                                 280.000  -      290.000             6    99.97
+                                 290.000  -      300.000             2    99.98
+                                 300.000  -      310.000             1    99.98
+                                 310.000  -      320.000             2    99.99
+                                 320.000  -      330.000             0    99.99
+                                 330.000  -      340.000             0    99.99
+                                 340.000  -      350.000             0    99.99
+                                 350.000  -      360.000             0    99.99
+                                 360.000  -      370.000             0    99.99
+                                 370.000  -      380.000             1   100.00
+ NODESTAY4        48.822   46.873                           0
+                                       _  -       10.000          3471    17.69
+                                  10.000  -       20.000          2950    32.73
+                                  20.000  -       30.000          2439    45.16
+                                  30.000  -       40.000          1954    55.12
+                                  40.000  -       50.000          1613    63.34
+                                  50.000  -       60.000          1390    70.43
+                                  60.000  -       70.000          1078    75.92
+                                  70.000  -       80.000           888    80.45
+                                  80.000  -       90.000           696    84.00
+                                  90.000  -      100.000           587    86.99
+                                 100.000  -      110.000           494    89.51
+                                 110.000  -      120.000           386    91.47
+                                 120.000  -      130.000           327    93.14
+                                 130.000  -      140.000           275    94.54
+                                 140.000  -      150.000           212    95.62
+                                 150.000  -      160.000           158    96.43
+                                 160.000  -      170.000           141    97.15
+                                 170.000  -      180.000           126    97.79
+                                 180.000  -      190.000            94    98.27
+                                 190.000  -      200.000            71    98.63
+                                 200.000  -      210.000            74    99.01
+                                 210.000  -      220.000            46    99.24
+                                 220.000  -      230.000            29    99.39
+                                 230.000  -      240.000            27    99.53
+                                 240.000  -      250.000            18    99.62
+                                 250.000  -      260.000            12    99.68
+                                 260.000  -      270.000            14    99.75
+                                 270.000  -      280.000            14    99.82
+                                 280.000  -      290.000            11    99.88
+                                 290.000  -      300.000             9    99.92
+                                 300.000  -      310.000             3    99.94
+                                 310.000  -      320.000             2    99.95
+                                 320.000  -      330.000             4    99.97
+                                 330.000  -      340.000             1    99.97
+                                 340.000  -      350.000             1    99.98
+                                 350.000  -      360.000             0    99.98
+                                 360.000  -      370.000             1    99.98
+                                 370.000  -      380.000             0    99.98
+                                 380.000  -      390.000             1    99.99
+                                 390.000  -      400.000             0    99.99
+                                 400.000  -      410.000             1    99.99
+                                 410.000  -      420.000             0    99.99
+                                 420.000  -      430.000             0    99.99
+                                 430.000  -      440.000             0    99.99
+                                 440.000  -      450.000             0    99.99
+                                 450.000  -      460.000             1   100.00
+
+
+SAVEVALUE               RETRY       VALUE
+ COMPLETED                0       4808.000                            
+ THROUGHPUT               0          0.005                            
+
+
+FEC XN   PRI         BDT      ASSEM  CURRENT  NEXT  PARAMETER    VALUE
+  5292    0     1100012.785   5292     49     50
+                                                    WAITSTART 1099966.992
+                                                    WAITTOTAL     0.000
+                                                    NODERESIDENCE     8.923
+  5294    0     1100174.866   5294      0      1
+
+
+* Fixed job population. After 1 -> 0 a new cycle starts at node 1.
+* Model M2, variant A=29 / B=10. All times are in seconds.
+* ServiceLaw: 1 = exponential, 2 = Erlang-2, 3 = hyperexponential.
+ServiceLaw EQU 2
+WarmupSec  EQU 100000
+MeasureSec EQU 1000000
+Population EQU 5
+
+* Mean service times and the probability of the short hyperexponential branch.
+MeanService1 EQU 10
+MeanService2 EQU 12
+MeanService3 EQU 15.5
+MeanService4 EQU 25
+PhaseProb EQU 0.887298
+
+* Number of servers in each node.
+Servers1 STORAGE 2
+Servers2 STORAGE 1
+Servers3 STORAGE 2
+Servers4 STORAGE 1
+
+CycleTime TABLE M1,100,100,21
+CycleWait TABLE P$WaitTotal,100,100,21
+
+* Per-visit waiting and residence distributions. The first wait bin is zero.
+NodeWait1 QTABLE Line1,0,10,102
+NodeStay1 TABLE P$NodeResidence,10,10,101
+NodeWait2 QTABLE Line2,0,10,102
+NodeStay2 TABLE P$NodeResidence,10,10,101
+NodeWait3 QTABLE Line3,0,10,102
+NodeStay3 TABLE P$NodeResidence,10,10,101
+NodeWait4 QTABLE Line4,0,10,102
+NodeStay4 TABLE P$NodeResidence,10,10,101
+
+         GENERATE ,,0,Population
+* One unlimited FIFO queue per node. Accumulate all waits in a cycle.
+NewCycle MARK
+         ASSIGN WaitTotal,0
+AtNode1  ASSIGN WaitStart,AC1
+         QUEUE Line1
+         ENTER Servers1
+         DEPART Line1
+         ASSIGN WaitTotal+,(AC1-P$WaitStart)
+         ADVANCE (Exponential(3,0,MeanService1))
+         ASSIGN NodeResidence,(AC1-P$WaitStart)
+         TABULATE NodeStay1
+         LEAVE Servers1
+
+* Routing from node 1: p10=.20, p12=.80*.625=.50, p13=.80*.375=.30.
+         TRANSFER .20,,CycleDone
+         TRANSFER .625,AtNode3,AtNode2
+
+AtNode2  ASSIGN WaitStart,AC1
+         QUEUE Line2
+         ENTER Servers2
+         DEPART Line2
+         ASSIGN WaitTotal+,(AC1-P$WaitStart)
+
+* A single server is held throughout both Erlang phases.
+         TEST E ServiceLaw,1,NonExp
+         ADVANCE (Exponential(4,0,MeanService2))
+         TRANSFER ,Finish2
+NonExp   TEST E ServiceLaw,2,HyperExp
+         ADVANCE (Exponential(4,0,MeanService2/2)+Exponential(7,0,MeanService2/2))
+         TRANSFER ,Finish2
+HyperExp TEST L (Uniform(8,0,1)),PhaseProb,LongPhase
+         ADVANCE (Exponential(4,0,(MeanService2/2)/PhaseProb))
+         TRANSFER ,Finish2
+LongPhase ADVANCE (Exponential(4,0,(MeanService2/2)/(1-PhaseProb)))
+Finish2  ASSIGN NodeResidence,(AC1-P$WaitStart)
+         TABULATE NodeStay2
+         LEAVE Servers2
+         TRANSFER ,AtNode4
+
+AtNode3  ASSIGN WaitStart,AC1
+         QUEUE Line3
+         ENTER Servers3
+         DEPART Line3
+         ASSIGN WaitTotal+,(AC1-P$WaitStart)
+         ADVANCE (Exponential(5,0,MeanService3))
+         ASSIGN NodeResidence,(AC1-P$WaitStart)
+         TABULATE NodeStay3
+         LEAVE Servers3
+
+AtNode4  ASSIGN WaitStart,AC1
+         QUEUE Line4
+         ENTER Servers4
+         DEPART Line4
+         ASSIGN WaitTotal+,(AC1-P$WaitStart)
+         ADVANCE (Exponential(6,0,MeanService4))
+         ASSIGN NodeResidence,(AC1-P$WaitStart)
+         TABULATE NodeStay4
+         LEAVE Servers4
+         TRANSFER ,AtNode1
+
+* A passage is counted only on 1 -> 0.
+CycleDone TABULATE CycleTime
+         TABULATE CycleWait
+         SAVEVALUE Completed+,1
+         TRANSFER ,NewCycle
+
+* Two timers stop the warmup and the measurement period.
+         GENERATE ,,WarmupSec,1,127
+         TERMINATE 1
+         GENERATE ,,(WarmupSec+MeasureSec),1,127
+         SAVEVALUE Throughput,(X$Completed/MeasureSec)
+         TERMINATE 1
+
+         START 1,NP
+         RESET
+         INITIAL X$Completed,0
+         START 1
+
+
+
+
+              GPSS World Simulation Report - Untitled Model 3.27.1
+
+
+                   Tuesday, December 08, 2026 01:46:42  
+
+           START TIME           END TIME  BLOCKS  FACILITIES  STORAGES
+           100000.000        1100000.000    61        0          4
+
+
+              NAME                       VALUE  
+          ATNODE1                         4.000
+          ATNODE2                        15.000
+          ATNODE3                        34.000
+          ATNODE4                        43.000
+          COMPLETED                   10030.000
+          CYCLEDONE                      53.000
+          CYCLETIME                   10013.000
+          CYCLEWAIT                   10014.000
+          FINISH2                        30.000
+          HYPEREXP                       26.000
+          LINE1                       10016.000
+          LINE2                       10019.000
+          LINE3                       10022.000
+          LINE4                       10025.000
+          LONGPHASE                      29.000
+          MEANSERVICE1                   10.000
+          MEANSERVICE2                   12.000
+          MEANSERVICE3                   15.500
+          MEANSERVICE4                   25.000
+          MEASURESEC                1000000.000
+          NEWCYCLE                        2.000
+          NODERESIDENCE               10029.000
+          NODESTAY1                   10017.000
+          NODESTAY2                   10020.000
+          NODESTAY3                   10023.000
+          NODESTAY4                   10026.000
+          NODEWAIT1                   10015.000
+          NODEWAIT2                   10018.000
+          NODEWAIT3                   10021.000
+          NODEWAIT4                   10024.000
+          NONEXP                         23.000
+          PHASEPROB                       0.887
+          POPULATION                      5.000
+          SERVERS1                    10009.000
+          SERVERS2                    10010.000
+          SERVERS3                    10011.000
+          SERVERS4                    10012.000
+          SERVICELAW                      2.000
+          THROUGHPUT                  10031.000
+          WAITSTART                   10028.000
+          WAITTOTAL                   10027.000
+          WARMUPSEC                  100000.000
+
+
+ LABEL              LOC  BLOCK TYPE     ENTRY COUNT CURRENT COUNT RETRY
+                    1    GENERATE             0             0       0
+NEWCYCLE            2    MARK              9843             0       0
+                    3    ASSIGN            9843             0       0
+ATNODE1             4    ASSIGN           49605             0       0
+                    5    QUEUE            49605             0       0
+                    6    ENTER            49605             0       0
+                    7    DEPART           49605             0       0
+                    8    ASSIGN           49605             0       0
+                    9    ADVANCE          49605             2       0
+                   10    ASSIGN           49603             0       0
+                   11    TABULATE         49603             0       0
+                   12    LEAVE            49603             0       0
+                   13    TRANSFER         49603             0       0
+                   14    TRANSFER         39760             0       0
+ATNODE2            15    ASSIGN           24906             0       0
+                   16    QUEUE            24906             0       0
+                   17    ENTER            24906             0       0
+                   18    DEPART           24906             0       0
+                   19    ASSIGN           24906             0       0
+                   20    TEST             24906             0       0
+                   21    ADVANCE              0             0       0
+                   22    TRANSFER             0             0       0
+NONEXP             23    TEST             24906             0       0
+                   24    ADVANCE          24906             1       0
+                   25    TRANSFER         24905             0       0
+HYPEREXP           26    TEST                 0             0       0
+                   27    ADVANCE              0             0       0
+                   28    TRANSFER             0             0       0
+LONGPHASE          29    ADVANCE              0             0       0
+FINISH2            30    ASSIGN           24905             0       0
+                   31    TABULATE         24905             0       0
+                   32    LEAVE            24905             0       0
+                   33    TRANSFER         24905             0       0
+ATNODE3            34    ASSIGN           14854             0       0
+                   35    QUEUE            14854             0       0
+                   36    ENTER            14854             0       0
+                   37    DEPART           14854             0       0
+                   38    ASSIGN           14854             0       0
+                   39    ADVANCE          14854             0       0
+                   40    ASSIGN           14854             0       0
+                   41    TABULATE         14854             0       0
+                   42    LEAVE            14854             0       0
+ATNODE4            43    ASSIGN           39759             0       0
+                   44    QUEUE            39763             1       0
+                   45    ENTER            39762             0       0
+                   46    DEPART           39762             0       0
+                   47    ASSIGN           39762             0       0
+                   48    ADVANCE          39763             1       0
+                   49    ASSIGN           39762             0       0
+                   50    TABULATE         39762             0       0
+                   51    LEAVE            39762             0       0
+                   52    TRANSFER         39762             0       0
+CYCLEDONE          53    TABULATE          9843             0       0
+                   54    TABULATE          9843             0       0
+                   55    SAVEVALUE         9843             0       0
+                   56    TRANSFER          9843             0       0
+                   57    GENERATE             0             0       0
+                   58    TERMINATE            0             0       0
+                   59    GENERATE             1             0       0
+                   60    SAVEVALUE            1             0       0
+                   61    TERMINATE            1             0       0
+
+
+QUEUE              MAX CONT. ENTRY ENTRY(0) AVE.CONT. AVE.TIME   AVE.(-0) RETRY
+ LINE1               4    0  49605  45066     0.028      0.560      6.116   0
+ LINE2               4    0  24906  17604     0.090      3.622     12.354   0
+ LINE3               3    0  14854  14528     0.003      0.185      8.429   0
+ LINE4               4    1  39763   1141     2.862     71.976     74.103   0
+
+
+STORAGE            CAP. REM. MIN. MAX.  ENTRIES AVL.  AVE.C. UTIL. RETRY DELAY
+ SERVERS1            2    0   0     2    49605   1    0.495  0.248    0    0
+ SERVERS2            1    0   0     1    24906   1    0.300  0.300    0    0
+ SERVERS3            2    2   0     2    14854   1    0.231  0.116    0    0
+ SERVERS4            1    0   0     1    39763   1    0.991  0.991    0    1
+
+
+TABLE              MEAN    STD.DEV.       RANGE           RETRY FREQUENCY CUM.%
+ CYCLETIME       507.866  571.916                           0
+                                       _  -      100.000          2486    25.26
+                                 100.000  -      200.000          1212    37.57
+                                 200.000  -      300.000           984    47.57
+                                 300.000  -      400.000           810    55.80
+                                 400.000  -      500.000           709    63.00
+                                 500.000  -      600.000           572    68.81
+                                 600.000  -      700.000           511    74.00
+                                 700.000  -      800.000           431    78.38
+                                 800.000  -      900.000           336    81.79
+                                 900.000  -     1000.000           262    84.46
+                                1000.000  -     1100.000           236    86.85
+                                1100.000  -     1200.000           199    88.88
+                                1200.000  -     1300.000           193    90.84
+                                1300.000  -     1400.000           163    92.49
+                                1400.000  -     1500.000           124    93.75
+                                1500.000  -     1600.000            84    94.61
+                                1600.000  -     1700.000            76    95.38
+                                1700.000  -     1800.000            69    96.08
+                                1800.000  -     1900.000            68    96.77
+                                1900.000  -     2000.000            47    97.25
+                                2000.000  -  _                     271   100.00
+ CYCLEWAIT       302.999  356.195                           0
+                                       _  -      100.000          3512    35.68
+                                 100.000  -      200.000          1548    51.41
+                                 200.000  -      300.000          1163    63.22
+                                 300.000  -      400.000           895    72.32
+                                 400.000  -      500.000           677    79.19
+                                 500.000  -      600.000           496    84.23
+                                 600.000  -      700.000           374    88.03
+                                 700.000  -      800.000           288    90.96
+                                 800.000  -      900.000           218    93.17
+                                 900.000  -     1000.000           174    94.94
+                                1000.000  -     1100.000           112    96.08
+                                1100.000  -     1200.000            90    96.99
+                                1200.000  -     1300.000            72    97.72
+                                1300.000  -     1400.000            50    98.23
+                                1400.000  -     1500.000            43    98.67
+                                1500.000  -     1600.000            31    98.98
+                                1600.000  -     1700.000            27    99.26
+                                1700.000  -     1800.000            14    99.40
+                                1800.000  -     1900.000            11    99.51
+                                1900.000  -     2000.000            11    99.62
+                                2000.000  -  _                      37   100.00
+ NODEWAIT1         0.560    2.535                           0
+                                       _  -        0.000         45066    90.85
+                                   0.000  -       10.000          3646    98.20
+                                  10.000  -       20.000           730    99.67
+                                  20.000  -       30.000           134    99.94
+                                  30.000  -       40.000            26    99.99
+                                  40.000  -       50.000             3   100.00
+ NODESTAY1        10.541   10.243                           0
+                                       _  -       10.000         30049    60.58
+                                  10.000  -       20.000         12240    85.25
+                                  20.000  -       30.000          4551    94.43
+                                  30.000  -       40.000          1790    98.04
+                                  40.000  -       50.000           616    99.28
+                                  50.000  -       60.000           234    99.75
+                                  60.000  -       70.000            73    99.90
+                                  70.000  -       80.000            31    99.96
+                                  80.000  -       90.000             9    99.98
+                                  90.000  -      100.000             7    99.99
+                                 100.000  -      110.000             3   100.00
+ NODEWAIT2         3.622    8.182                           0
+                                       _  -        0.000         17604    70.68
+                                   0.000  -       10.000          3865    86.20
+                                  10.000  -       20.000          2018    94.30
+                                  20.000  -       30.000           868    97.79
+                                  30.000  -       40.000           349    99.19
+                                  40.000  -       50.000           132    99.72
+                                  50.000  -       60.000            41    99.88
+                                  60.000  -       70.000            20    99.96
+                                  70.000  -       80.000             6    99.99
+                                  80.000  -       90.000             3   100.00
+ NODESTAY2        15.659   11.777                           0
+                                       _  -       10.000          9587    38.49
+                                  10.000  -       20.000          8495    72.60
+                                  20.000  -       30.000          4039    88.82
+                                  30.000  -       40.000          1673    95.54
+                                  40.000  -       50.000           677    98.26
+                                  50.000  -       60.000           277    99.37
+                                  60.000  -       70.000            90    99.73
+                                  70.000  -       80.000            49    99.93
+                                  80.000  -       90.000             9    99.96
+                                  90.000  -      100.000             8   100.00
+                                 100.000  -      110.000             1   100.00
+ NODEWAIT3         0.185    1.704                           0
+                                       _  -        0.000         14528    97.81
+                                   0.000  -       10.000           217    99.27
+                                  10.000  -       20.000            78    99.79
+                                  20.000  -       30.000            23    99.95
+                                  30.000  -       40.000             7    99.99
+                                  40.000  -       50.000             1   100.00
+ NODESTAY3        15.741   15.757                           0
+                                       _  -       10.000          7001    47.13
+                                  10.000  -       20.000          3732    72.26
+                                  20.000  -       30.000          1936    85.29
+                                  30.000  -       40.000           972    91.83
+                                  40.000  -       50.000           556    95.58
+                                  50.000  -       60.000           307    97.64
+                                  60.000  -       70.000           180    98.86
+                                  70.000  -       80.000            88    99.45
+                                  80.000  -       90.000            38    99.70
+                                  90.000  -      100.000            17    99.82
+                                 100.000  -      110.000            12    99.90
+                                 110.000  -      120.000            10    99.97
+                                 120.000  -      130.000             3    99.99
+                                 130.000  -      140.000             1    99.99
+                                 140.000  -      150.000             0    99.99
+                                 150.000  -      160.000             1   100.00
+ NODEWAIT4        71.997   49.969                           0
+                                       _  -        0.000          1141     2.87
+                                   0.000  -       10.000          1673     7.08
+                                  10.000  -       20.000          2475    13.30
+                                  20.000  -       30.000          2922    20.65
+                                  30.000  -       40.000          3329    29.02
+                                  40.000  -       50.000          3717    38.37
+                                  50.000  -       60.000          3561    47.33
+                                  60.000  -       70.000          3224    55.43
+                                  70.000  -       80.000          2970    62.90
+                                  80.000  -       90.000          2649    69.57
+                                  90.000  -      100.000          2204    75.11
+                                 100.000  -      110.000          1919    79.94
+                                 110.000  -      120.000          1622    84.01
+                                 120.000  -      130.000          1334    87.37
+                                 130.000  -      140.000          1100    90.14
+                                 140.000  -      150.000           890    92.37
+                                 150.000  -      160.000           689    94.11
+                                 160.000  -      170.000           515    95.40
+                                 170.000  -      180.000           428    96.48
+                                 180.000  -      190.000           331    97.31
+                                 190.000  -      200.000           251    97.94
+                                 200.000  -      210.000           209    98.47
+                                 210.000  -      220.000           163    98.88
+                                 220.000  -      230.000           134    99.22
+                                 230.000  -      240.000            84    99.43
+                                 240.000  -      250.000            54    99.56
+                                 250.000  -      260.000            50    99.69
+                                 260.000  -      270.000            33    99.77
+                                 270.000  -      280.000            30    99.85
+                                 280.000  -      290.000            21    99.90
+                                 290.000  -      300.000             9    99.92
+                                 300.000  -      310.000             8    99.94
+                                 310.000  -      320.000             9    99.96
+                                 320.000  -      330.000             4    99.97
+                                 330.000  -      340.000             0    99.97
+                                 340.000  -      350.000             2    99.98
+                                 350.000  -      360.000             2    99.98
+                                 360.000  -      370.000             1    99.99
+                                 370.000  -      380.000             1    99.99
+                                 380.000  -      390.000             1    99.99
+                                 390.000  -      400.000             0    99.99
+                                 400.000  -      410.000             1    99.99
+                                 410.000  -      420.000             1   100.00
+                                 420.000  -      430.000             0   100.00
+                                 430.000  -      440.000             1   100.00
+ NODESTAY4        96.935   55.888                           0
+                                       _  -       10.000           632     1.59
+                                  10.000  -       20.000          1176     4.55
+                                  20.000  -       30.000          1685     8.78
+                                  30.000  -       40.000          2052    13.95
+                                  40.000  -       50.000          2573    20.42
+                                  50.000  -       60.000          3014    28.00
+                                  60.000  -       70.000          3226    36.11
+                                  70.000  -       80.000          3091    43.88
+                                  80.000  -       90.000          3041    51.53
+                                  90.000  -      100.000          2747    58.44
+                                 100.000  -      110.000          2546    64.84
+                                 110.000  -      120.000          2237    70.47
+                                 120.000  -      130.000          1962    75.40
+                                 130.000  -      140.000          1764    79.84
+                                 140.000  -      150.000          1492    83.59
+                                 150.000  -      160.000          1295    86.85
+                                 160.000  -      170.000          1038    89.46
+                                 170.000  -      180.000           864    91.63
+                                 180.000  -      190.000           681    93.35
+                                 190.000  -      200.000           587    94.82
+                                 200.000  -      210.000           438    95.92
+                                 210.000  -      220.000           365    96.84
+                                 220.000  -      230.000           294    97.58
+                                 230.000  -      240.000           248    98.20
+                                 240.000  -      250.000           180    98.66
+                                 250.000  -      260.000           118    98.95
+                                 260.000  -      270.000            89    99.18
+                                 270.000  -      280.000            90    99.40
+                                 280.000  -      290.000            62    99.56
+                                 290.000  -      300.000            41    99.66
+                                 300.000  -      310.000            33    99.75
+                                 310.000  -      320.000            30    99.82
+                                 320.000  -      330.000            26    99.89
+                                 330.000  -      340.000            12    99.92
+                                 340.000  -      350.000             8    99.94
+                                 350.000  -      360.000             8    99.96
+                                 360.000  -      370.000             6    99.97
+                                 370.000  -      380.000             0    99.97
+                                 380.000  -      390.000             2    99.98
+                                 390.000  -      400.000             1    99.98
+                                 400.000  -      410.000             1    99.98
+                                 410.000  -      420.000             0    99.98
+                                 420.000  -      430.000             2    99.99
+                                 430.000  -      440.000             2    99.99
+                                 440.000  -      450.000             1    99.99
+                                 450.000  -      460.000             1   100.00
+                                 460.000  -      470.000             0   100.00
+                                 470.000  -      480.000             0   100.00
+                                 480.000  -      490.000             0   100.00
+                                 490.000  -      500.000             0   100.00
+                                 500.000  -      510.000             1   100.00
+
+
+SAVEVALUE               RETRY       VALUE
+ COMPLETED                0       9843.000                            
+ THROUGHPUT               0          0.010                            
+
+
+FEC XN   PRI         BDT      ASSEM  CURRENT  NEXT  PARAMETER    VALUE
+     4    0     1100001.324      4      9     10
+                                                    WAITSTART 1099999.823
+                                                    WAITTOTAL   791.552
+                                                    NODERESIDENCE    42.550
+     5    0     1100022.708      5     48     49
+                                                    WAITSTART 1099973.862
+                                                    WAITTOTAL    41.672
+                                                    NODERESIDENCE    27.293
+     1    0     1100026.636      1      9     10
+                                                    WAITSTART 1099991.989
+                                                    WAITTOTAL   146.102
+                                                    NODERESIDENCE    51.216
+     7    0     1100033.959      7     24     25
+                                                    WAITSTART 1099956.194
+                                                    WAITTOTAL  1230.482
+                                                    NODERESIDENCE    22.959
